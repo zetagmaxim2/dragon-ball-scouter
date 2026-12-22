@@ -168,6 +168,13 @@ const searchId = useId()
   outline-offset: 2px;
 }
 
+/* Windows high contrast removes backgrounds: mark the chosen race with its border instead. */
+@media (forced-colors: active) {
+  .chip:has(input:checked) {
+    border: 3px solid Highlight;
+  }
+}
+
 /* On phones the chips scroll sideways instead of stacking up above the fighters. */
 @media (max-width: 40rem) {
   .race-filter__chips {

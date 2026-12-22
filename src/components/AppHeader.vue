@@ -130,13 +130,6 @@ const otherLocale = computed<Locale>(() => (locale.value === 'fr' ? 'en' : 'fr')
   white-space: nowrap;
 }
 
-.site-nav a::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 3px;
-}
-
 .site-nav a:hover {
   color: var(--ink);
   background: var(--panel-raised);
@@ -146,8 +139,12 @@ const otherLocale = computed<Locale>(() => (locale.value === 'fr' ? 'en' : 'fr')
   color: var(--ink);
 }
 
+/* A border, not a background: it still shows in Windows high contrast. */
 .site-nav a[aria-current='page']::after {
-  background: var(--orange);
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  border-bottom: 3px solid var(--orange);
 }
 
 .site-nav a:focus-visible {
