@@ -1,5 +1,8 @@
 # Dragon Ball Scouter
 
+**Live: <https://dragon-ball-scouter-one.vercel.app/>**
+([the widget on a plain page](https://dragon-ball-scouter-one.vercel.app/widget-demo.html))
+
 Browse the Dragon Ball fighters, read their power levels and build a squad of six.
 Vue 3 + TypeScript on the [Dragon Ball API](https://web.dragonball-api.com/documentation), in English
 and French, with a `<fighter-card>` web component that any page can embed.
@@ -27,10 +30,10 @@ npm run build && npm run preview   # production build; the widget demo is at /wi
 | The brief | Where |
 | --- | --- |
 | Fighter list with images, search by name, race filter | `/` · [RosterPage.vue](src/pages/RosterPage.vue) |
-| A detail page per fighter, with transformations | `/fighters/1` · [FighterPage.vue](src/pages/FighterPage.vue) |
+| A detail page per fighter, with transformations | `/fighters/1` · [FighterPage.vue](src/pages/FighterPage.vue), [FighterTransformations.vue](src/components/FighterTransformations.vue) |
 | "My squad": six at most, added through a validated form | `/squad` · [AddToSquadDialog.vue](src/components/AddToSquadDialog.vue), rules in [squad.ts](src/domain/squad.ts) |
 | A `<fighter-card>` for a plain HTML page, with an event on selection | [src/widget](src/widget) · [widget-demo.html](public/widget-demo.html) |
-| Tests for what matters most | 151 unit and component tests, 7 end-to-end tests on desktop and mobile |
+| Tests for what matters most | 150 unit and component tests, 7 end-to-end tests on desktop and mobile |
 
 Added after the brief, one commit each: the squad survives a refresh, the search and race filter
 are kept in the URL (shareable, and Back works), the squad shows its total power, and the widget
@@ -74,9 +77,10 @@ custom properties.
 - **Pinia stores:** the list is fetched once, fighter details are cached (with duplicate requests
   shared), and the squad is saved in `localStorage` and validated again when read back.
 - **One card everywhere,** like the boxes of a character-select screen, each lit in its fighter's
-  race colour. The list, the squad, the transformations and the widget share its styles. The widget
-  is a Vue 3 custom element (`defineCustomElement`, Shadow DOM) around the list's own
-  `FighterCardView.vue`, built into one script that any page can load, including a Vue 2 app.
+  race colour. The list, the squad, the transformations and the widget share its styles and one
+  component for the picture. The widget is a Vue 3 custom element (`defineCustomElement`, Shadow
+  DOM) around the list's own `FighterCardView.vue`, built into one script that any page can load,
+  including a Vue 2 app.
 - **CSS custom properties, not style props, for theming.** They pass through the Shadow DOM, one rule
   can theme every card on a page, and they work the same from plain HTML, Vue 2 or Vue 3. The
   attributes stay about data.
@@ -106,15 +110,14 @@ custom properties.
 
 ## Performance
 
-Lighthouse 13.9 on the production build with the real API, median of three runs. Mobile is a
-simulated phone on slow 4G:
+Lighthouse 13.9 on the live site, median of three runs. Mobile is a simulated phone on slow 4G:
 
 | Page | First paint, mobile | Largest paint, mobile | Desktop score |
 | --- | --- | --- | --- |
-| Fighter list | 1.4 s | 4.2 s | 100 |
-| Fighter page (Goku) | 0.8 s | 3.5 s | 99 |
-| My squad | 0.8 s | 2.0 s | 100 |
-| Widget demo | 0.6 s | 3.7 s | 100 |
+| Fighter list | 1.6 s | 4.2 s | 100 |
+| Fighter page (Goku) | 0.9 s | 3.5 s | 99 |
+| My squad | 0.9 s | 2.3 s | 100 |
+| Widget demo | 0.8 s | 3.7 s | 99 |
 
 Accessibility and best practices score 100 on every page, and layout shift stays under 0.05. The
 mobile score depends on the computer that runs the test, so these are the times behind it.
@@ -127,7 +130,7 @@ mobile score depends on the computer that runs the test, so these are the times 
 
 ## Tests
 
-- **151 unit and component tests** (Vitest): power parsing, squad rules, stores and storage, the
+- **150 unit and component tests** (Vitest): power parsing, squad rules, stores and storage, the
   pages in English and French with their loading and error states, the form's validation, and the
   widget's contract.
 - **7 end-to-end tests** (Playwright) on desktop and mobile Chromium: search, open a fighter, add
@@ -174,7 +177,7 @@ src/
   domain/       power levels, search and squad rules (plain TypeScript)
   stores/       Pinia: the list, fighter details, the squad
   pages/        fighter list, fighter page, squad, not found
-  components/   header, filters, squad form, the fighter card
+  components/   header, filters, squad form, transformations, the fighter card
   widget/       the <fighter-card> custom element
   i18n/         English and French text
 e2e/            Playwright tests
