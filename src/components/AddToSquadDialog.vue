@@ -162,7 +162,7 @@ defineExpose({ open })
   padding: 0;
   border: 1px solid var(--line);
   border-top: 3px solid var(--orange);
-  background: var(--sky-800);
+  background: var(--panel);
   color: var(--ink);
   box-shadow: 0 30px 80px rgb(0 0 0 / 0.55);
 }

@@ -44,7 +44,7 @@ const searchId = useId()
         </label>
         <label v-for="option in races" :key="option.race" class="chip" :style="{ '--chip-aura': raceAura(option.race) }">
           <input v-model="race" type="radio" name="race" :value="option.race" />
-          <span class="chip__dot" aria-hidden="true"></span>
+          <span class="chip__swatch" aria-hidden="true"></span>
           {{ raceName(option.race, locale) }}
           <span class="chip__count">{{ option.count }}</span>
         </label>
@@ -54,10 +54,10 @@ const searchId = useId()
 </template>
 
 <style scoped>
+/* The search and the races sit directly in the page's grid: on wide screens the search goes next
+   to the title, and the races get a row of their own. */
 .filters {
-  display: grid;
-  gap: var(--space-5);
-  margin-top: var(--space-6);
+  display: contents;
 }
 
 .filters__label {
@@ -69,23 +69,22 @@ const searchId = useId()
   font-weight: 600;
 }
 
-.search {
-  max-width: 30rem;
-}
-
 /* The search icon is a scouter reticle. */
 .search__input {
   width: 100%;
   min-height: 3rem;
   padding: 0 var(--space-4) 0 2.75rem;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--orange);
   border-radius: 0;
-  background: rgb(10 8 30 / 0.55)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a91c2' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='6.5'/%3E%3Cpath d='M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4'/%3E%3C/svg%3E")
+  background: var(--panel)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b95ab' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='6.5'/%3E%3Cpath d='M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4'/%3E%3C/svg%3E")
     no-repeat 0.9rem center / 1.2rem;
   color: var(--ink);
   font-size: var(--text-lg);
+}
+
+.search__input:hover {
+  border-color: var(--line-strong);
 }
 
 .search__input::placeholder {
@@ -93,6 +92,7 @@ const searchId = useId()
 }
 
 .race-filter {
+  grid-column: 1 / -1;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -107,7 +107,7 @@ const searchId = useId()
 }
 
 .chip {
-  --chip-aura: var(--ink-soft);
+  --chip-aura: var(--ink);
   position: relative;
   display: inline-flex;
   flex: none;
@@ -115,9 +115,8 @@ const searchId = useId()
   gap: var(--space-2);
   min-height: 2.25rem;
   padding: 0 var(--space-3);
-  border: 1px solid color-mix(in srgb, var(--chip-aura) 45%, transparent);
-  border-radius: 999px;
-  background: rgb(10 8 30 / 0.45);
+  border: 1px solid var(--line);
+  background: var(--panel);
   font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
@@ -134,12 +133,10 @@ const searchId = useId()
   pointer-events: none;
 }
 
-.chip__dot {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
+.chip__swatch {
+  width: 0.625rem;
+  height: 0.625rem;
   background: var(--chip-aura);
-  box-shadow: 0 0 8px var(--chip-aura);
 }
 
 .chip__count {
@@ -155,20 +152,19 @@ const searchId = useId()
 .chip:has(input:checked) {
   border-color: var(--chip-aura);
   background: var(--chip-aura);
-  color: var(--sky-950);
+  color: var(--ground);
 }
 
 .chip:has(input:checked) .chip__count {
-  color: rgb(15 12 43 / 0.72);
+  color: inherit;
 }
 
-.chip:has(input:checked) .chip__dot {
-  background: var(--sky-950);
-  box-shadow: none;
+.chip:has(input:checked) .chip__swatch {
+  background: var(--ground);
 }
 
 .chip:has(input:focus-visible) {
-  outline: 3px solid var(--scouter);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 

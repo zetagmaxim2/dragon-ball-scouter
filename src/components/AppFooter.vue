@@ -18,7 +18,7 @@ const { t } = useI18n()
 <style scoped>
 .site-footer {
   margin-top: var(--space-8);
-  padding-block: var(--space-6);
+  padding-block: var(--space-5) var(--space-6);
   border-top: 1px solid var(--line);
   color: var(--ink-faint);
   font-size: var(--text-sm);

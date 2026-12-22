@@ -131,8 +131,27 @@ function errorMessage(code: ApiErrorCode | null): string {
 </template>
 
 <style scoped>
+/* One column on phones. On wide screens the title and the search share the first row, so the
+   fighters start higher. */
 .roster {
-  padding-top: var(--space-7);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+}
+
+.roster__grid,
+.roster__error,
+.roster__empty {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 56rem) {
+  .roster {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: end;
+    padding-top: var(--space-7);
+  }
 }
 
 .roster__readout {
@@ -140,7 +159,7 @@ function errorMessage(code: ApiErrorCode | null): string {
   align-items: center;
   gap: var(--space-2);
   min-height: 1.6em;
-  margin: var(--space-3) 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--scouter);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -149,11 +168,9 @@ function errorMessage(code: ApiErrorCode | null): string {
 /* The scouter's indicator light. */
 .roster__readout:not(:empty)::before {
   content: '';
-  width: 0.55em;
-  height: 0.55em;
-  border-radius: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
   background: currentColor;
-  box-shadow: 0 0 10px currentColor;
 }
 
 .roster__readout--scanning::before {
@@ -169,17 +186,18 @@ function errorMessage(code: ApiErrorCode | null): string {
 .roster__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 42vw), 1fr));
-  gap: var(--space-6) var(--space-3);
-  margin: var(--space-6) 0 0;
+  gap: var(--space-5) var(--space-4);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* The boxes of the cards to come. */
 .roster__placeholder {
   display: block;
-  aspect-ratio: 4 / 5.6;
-  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
-  background: linear-gradient(180deg, rgb(201 192 230 / 0.12), rgb(201 192 230 / 0.04));
+  aspect-ratio: 2 / 3;
+  border-top: 1.5rem solid transparent;
+  background: linear-gradient(180deg, var(--panel-raised), var(--panel)) padding-box;
   animation: pulse 1.6s ease-in-out infinite;
 }
 
@@ -192,18 +210,13 @@ function errorMessage(code: ApiErrorCode | null): string {
 .roster__error,
 .roster__empty {
   max-width: 40rem;
-  margin-top: var(--space-6);
   padding: var(--space-5);
+  border: 1px solid var(--line);
+  background: var(--panel);
 }
 
 .roster__error {
-  border-left: 4px solid var(--star);
-  background: rgb(224 48 30 / 0.1);
-}
-
-.roster__empty {
-  border-left: 4px solid var(--ink-faint);
-  background: rgb(10 8 30 / 0.4);
+  border-top: 3px solid var(--star);
 }
 
 .roster__error h2,

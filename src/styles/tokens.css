@@ -1,36 +1,38 @@
-/* Design tokens. The look: a character-select screen under a dusk sky.
-   Colour rules: orange = actions, star red = removing and errors,
-   scouter green = what the scouter sees (power readings and keyboard focus). */
+/* Design tokens. The look: a character-select screen. Square panels on a blue-black ground, each
+   fighter lit in their race's colour.
+   Colour rules: orange = actions, star red = removing and errors, scouter green = readings,
+   white frame = keyboard focus. */
 :root {
   color-scheme: dark;
 
-  /* Dusk sky, from the top of the page to the horizon */
-  --sky-950: #0f0c2b;
-  --sky-900: #15123a;
-  --sky-800: #1e1850;
-  --sky-700: #2a2068;
-  --sky-600: #3a2c86;
+  /* Ground and panels */
+  --ground: #0a0d14;
+  --panel: #121722;
+  --panel-raised: #1b2231;
+  --line: #29334a;
+  --line-strong: #53607c;
 
-  /* Text, with contrast against --sky-900 */
-  --ink: #f6f2ff; /* 17:1 */
-  --ink-soft: #c9c0e6; /* 10:1 */
-  --ink-faint: #9a91c2; /* 5.9:1 */
-  --line: rgb(201 192 230 / 0.2);
+  /* Text, with contrast against --panel */
+  --ink: #f3f5fa; /* 16:1 */
+  --ink-soft: #b7c0d2; /* 10:1 */
+  --ink-faint: #8b95ab; /* 6:1 */
 
   /* The Dragon Ball: orange body, red star */
-  --orange: #ff9b1f;
-  --orange-bright: #ffb547;
+  --orange: #ff8c1a;
+  --orange-bright: #ffa647;
+  --on-orange: #1a0e02;
   --star: #e0301e;
-  --star-text: #ff8a7a; /* red that stays readable as text on the sky */
+  --star-text: #ff8a7a; /* red that stays readable as text on the panels */
 
   /* The scouter lens */
   --scouter: #5ef2a0;
 
-  /* Type: one variable family, Saira. Narrow and heavy for display, near normal width for reading. */
+  /* Type: one variable family, Saira, whose letters are drawn on squares. Narrow and heavy for
+     titles and names, near normal width for reading. */
   --font: 'Saira Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --stretch-display: 62%;
-  --stretch-heading: 72%;
-  --stretch-text: 92%;
+  --stretch-display: 75%;
+  --stretch-heading: 80%;
+  --stretch-text: 95%;
 
   /* Type scale (classic 12-14-16-18-21-24-36-48-60-72) */
   --text-xs: 0.75rem;
@@ -54,6 +56,5 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
-  /* Panels are slanted, like a fighting game's select screen */
   --slant: 0.75rem;
 }
