@@ -78,10 +78,23 @@
   opacity: 0.8;
 }
 
-/* Interactive cards: hover or keyboard focus makes the scouter lock on (corner brackets).
-   The brackets are the focus indicator; the transparent outline shows in Windows high contrast. */
-a.fc::before,
-a.fc::after {
+/* The widget's card is a toggle button. */
+button.fc {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Interactive cards (a link in the app, a button in the widget): hover or keyboard focus makes the
+   scouter lock on (corner brackets). The brackets are the focus indicator; the transparent outline
+   shows in Windows high contrast. */
+:is(a, button).fc::before,
+:is(a, button).fc::after {
   content: '';
   position: absolute;
   z-index: 1;
@@ -95,7 +108,7 @@ a.fc::after {
     transform 160ms ease-out;
 }
 
-a.fc::before {
+:is(a, button).fc::before {
   top: -0.375rem;
   left: -0.375rem;
   border-right: 0;
@@ -103,7 +116,7 @@ a.fc::before {
   transform: translate(-0.25rem, -0.25rem);
 }
 
-a.fc::after {
+:is(a, button).fc::after {
   right: -0.375rem;
   bottom: -0.375rem;
   border-top: 0;
@@ -111,16 +124,56 @@ a.fc::after {
   transform: translate(0.25rem, 0.25rem);
 }
 
-a.fc:is(:hover, :focus-visible)::before,
-a.fc:is(:hover, :focus-visible)::after {
+:is(a, button).fc:is(:hover, :focus-visible)::before,
+:is(a, button).fc:is(:hover, :focus-visible)::after {
   opacity: 1;
   transform: none;
 }
 
-a.fc:is(:hover, :focus-visible) .fc-portrait {
+:is(a, button).fc:is(:hover, :focus-visible) .fc-portrait {
   transform: scale(1.06);
 }
 
-a.fc:focus-visible {
+:is(a, button).fc:focus-visible {
   outline: 2px solid transparent;
+}
+
+/* Selected (widget): a check badge and a lock-coloured plate edge. A shape, not only a colour, and
+   different from the focus brackets, so a selected card can still show focus. */
+.fc-badge {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  right: calc(var(--fc-slant) + 0.375rem);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--fc-lock);
+  color: #0a081e;
+  box-shadow: 0 0 0 3px rgb(10 8 30 / 0.55);
+}
+
+.fc-badge svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fc[aria-pressed='true'] .fc-plate {
+  box-shadow: inset 0 3px 0 var(--fc-lock);
+}
+
+/* In the widget's Shadow DOM the app's global reduced-motion rule doesn't apply: repeat it here. */
+@media (prefers-reduced-motion: reduce) {
+  .fc-portrait,
+  .fc::before,
+  .fc::after {
+    transition: none;
+  }
 }

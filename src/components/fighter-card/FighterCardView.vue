@@ -19,9 +19,14 @@ const props = defineProps<{
   labels: FighterCardLabels
   /** Makes the card a link (in the app, to the fighter's page). */
   href?: string
+  /** Makes the card a toggle button, pressed when `selected` (the widget uses this). */
+  selectable?: boolean
+  selected?: boolean
   /** Loads the portrait right away instead of lazily: for cards visible without scrolling. */
   priority?: boolean
 }>()
+
+const tag = computed(() => (props.href ? 'a' : props.selectable ? 'button' : 'div'))
 
 const reading = computed(() =>
   props.fighter.ki ? formatPower(props.fighter.ki, props.locale) : props.labels.unknownKi,
@@ -29,7 +34,17 @@ const reading = computed(() =>
 </script>
 
 <template>
-  <component :is="href ? 'a' : 'div'" class="fc" :href :style="{ '--fc-aura': raceAura(fighter.race) }">
+  <component
+    :is="tag"
+    class="fc"
+    :href
+    :type="tag === 'button' ? 'button' : undefined"
+    :aria-pressed="tag === 'button' ? String(selected) : undefined"
+    :style="{ '--fc-aura': raceAura(fighter.race) }"
+  >
+    <span v-if="tag === 'button' && selected" class="fc-badge" aria-hidden="true">
+      <svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>
+    </span>
     <span class="fc-frame">
       <img
         v-if="fighter.image"

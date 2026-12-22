@@ -1,0 +1,25 @@
+/* The <fighter-card> element as the host page sees it. Text inherits the page's font. */
+:host {
+  display: inline-block;
+  width: 12rem;
+  vertical-align: top;
+  line-height: 1.4;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+/* Page styles don't reach into the Shadow DOM, so the card brings its own basics. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Waiting for the API, or it failed: the card's frame, with a message on the plate. */
+.fc-message {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
