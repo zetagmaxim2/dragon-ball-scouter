@@ -184,6 +184,19 @@ const otherLocale = computed<Locale>(() => (locale.value === 'fr' ? 'en' : 'fr')
   background: var(--orange);
 }
 
+/* Windows high contrast replaces backgrounds and puts a plate behind text: fill the pips with one
+   of its own colours, and keep the name's plate off the line above. */
+@media (forced-colors: active) {
+  .brand__name {
+    color: LinkText;
+    forced-color-adjust: none;
+  }
+
+  .squad-link__pip--filled {
+    background: Highlight;
+  }
+}
+
 /* Phones: the tabs share a row of their own, under the logo and language switch. */
 @media (max-width: 40rem) {
   .site-nav {

@@ -355,6 +355,7 @@ async function onAdded() {
   width: 0.625rem;
   height: 0.625rem;
   background: var(--fc-race-aura);
+  forced-color-adjust: none; /* a colour sample: keep it in Windows high contrast */
 }
 
 .detail__tag {

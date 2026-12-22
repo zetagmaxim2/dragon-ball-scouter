@@ -53,7 +53,8 @@
 
 /* The cutout. The API's images are figures on a transparent background, in many proportions: a box
    taller than the card, filled from the top, shows most of them from head to thighs. The stage
-   clips them at the sides and the bottom, not at the top. */
+   clips them at the sides and just above the bottom edge (the reading's strip covers the rest), but
+   not at the top. */
 .fc-stage {
   position: absolute;
   inset: 0;
@@ -113,6 +114,7 @@
   width: 0.5rem;
   height: 0.5rem;
   background: var(--fc-aura);
+  forced-color-adjust: none; /* a colour sample: keep it in Windows high contrast */
 }
 
 .fc-reading {

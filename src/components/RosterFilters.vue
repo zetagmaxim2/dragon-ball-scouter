@@ -137,6 +137,7 @@ const searchId = useId()
   width: 0.625rem;
   height: 0.625rem;
   background: var(--chip-aura);
+  forced-color-adjust: none; /* a colour sample: keep it in Windows high contrast */
 }
 
 .chip__count {
@@ -172,6 +173,10 @@ const searchId = useId()
 @media (forced-colors: active) {
   .chip:has(input:checked) {
     border: 3px solid Highlight;
+  }
+
+  .chip:has(input:checked) .chip__swatch {
+    background: var(--chip-aura);
   }
 }
 
