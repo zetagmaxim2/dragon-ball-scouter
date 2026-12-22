@@ -73,9 +73,10 @@ custom properties.
   plus a googolplex flag, so it can be compared, added up and formatted in either language.
 - **Pinia stores:** the list is fetched once, fighter details are cached (with duplicate requests
   shared), and the squad is saved in `localStorage` and validated again when read back.
-- **One card for the app and the widget.** The widget is a Vue 3 custom element
-  (`defineCustomElement`, Shadow DOM) around the same `FighterCardView.vue` as the list, built into
-  one script that any page can load, including a Vue 2 app.
+- **One card everywhere,** like the boxes of a character-select screen, each lit in its fighter's
+  race colour. The list, the squad, the transformations and the widget share its styles. The widget
+  is a Vue 3 custom element (`defineCustomElement`, Shadow DOM) around the list's own
+  `FighterCardView.vue`, built into one script that any page can load, including a Vue 2 app.
 - **CSS custom properties, not style props, for theming.** They pass through the Shadow DOM, one rule
   can theme every card on a page, and they work the same from plain HTML, Vue 2 or Vue 3. The
   attributes stay about data.
@@ -102,22 +103,24 @@ custom properties.
 
 ## Performance
 
-Lighthouse 13.9 on the production build with the real API, median of three runs:
+Lighthouse 13.9 on the production build with the real API, median of three runs. Mobile is a
+simulated phone on slow 4G:
 
-| Page | Mobile (simulated slow 4G) | Desktop |
-| --- | --- | --- |
-| Fighter list | 96 | 100 |
-| Fighter page (Goku) | 84 | 99 |
-| My squad | 96 | 100 |
-| Widget demo | 84 | 100 |
+| Page | First paint, mobile | Largest paint, mobile | Desktop score |
+| --- | --- | --- | --- |
+| Fighter list | 1.4 s | 4.2 s | 100 |
+| Fighter page (Goku) | 0.8 s | 3.5 s | 99 |
+| My squad | 0.8 s | 2.0 s | 100 |
+| Widget demo | 0.6 s | 3.7 s | 100 |
 
-Accessibility and best practices score 100 on every page, and layout shift stays under 0.05.
+Accessibility and best practices score 100 on every page, and layout shift stays under 0.05. The
+mobile score depends on the computer that runs the test, so these are the times behind it.
 
-- **JavaScript:** 69 KB gzipped for the app. The fighter and squad pages load on demand (3.4 KB and
-  1.1 KB). The widget is one 30 KB file, Vue included.
-- **Images are the main cost.** The API only has full-size portraits (up to about 250 KB each), so
-  the list weighs 1.8 MB on mobile even with only the first six loaded eagerly. They're also why the
-  fighter page's largest paint takes 3.5 s on mobile.
+- **Images are the main cost,** and the price of the character-select look. The API only has
+  full-size portraits (Goku's is 304 KB), and they're the largest paint on the list, the fighter page
+  and the widget. The list weighs 1.8 MB on mobile, even with only the first six loaded eagerly.
+- **JavaScript:** 69 KB gzipped for the app. The fighter and squad pages load on demand (3.5 KB and
+  1.2 KB). The widget is one 30 KB file, Vue included.
 
 ## Tests
 
@@ -148,8 +151,8 @@ Accessibility and best practices score 100 on every page, and layout shift stays
 I built this with Claude Code, Anthropic's coding agent, as a pair programmer.
 
 - **I set the direction:** the scope (the brief first, then the additions above, one at a time),
-  English and French, the video game look, the widget's role in a Vue 2 to Vue 3 migration, and
-  Vercel for the deploy.
+  English and French, the look (a character-select screen, from references I picked), the widget's
+  role in a Vue 2 to Vue 3 migration, and Vercel for the deploy.
 - **Claude wrote most of the code, tests and commit messages,** following the rules in
   [AGENTS.md](AGENTS.md): one commit per feature with its tests, accessibility as part of done, and
   text from the API treated as data, never HTML.
