@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ApiErrorCode } from '@/api'
 import FighterCardView from '@/components/fighter-card/FighterCardView.vue'
+import RosterFilters from '@/components/RosterFilters.vue'
+import { useDebounced } from '@/composables/useDebounced'
 import { usePageTitle } from '@/composables/usePageTitle'
+import { filterFighters, raceCounts } from '@/domain/search'
 import { useLocale } from '@/i18n'
 import { useRosterStore } from '@/stores/roster'
 
@@ -17,14 +20,32 @@ const roster = useRosterStore()
 usePageTitle(() => t('roster.pageTitle'))
 void roster.load()
 
+const query = ref('')
+const race = ref<string | null>(null)
+
+// The whole roster is in memory, so filtering happens on every keystroke without a request.
+const visible = computed(() => filterFighters(roster.fighters, { query: query.value, race: race.value }))
+const races = computed(() => raceCounts(roster.fighters))
+const filtering = computed(() => query.value.trim() !== '' || race.value !== null)
+
 const cardLabels = computed(() => ({ ki: t('card.ki'), unknownKi: t('card.unknownKi') }))
 
-/** The scouter's readout under the title. It is a live region, so changes are announced. */
+/** The scouter's readout under the title. */
 const readout = computed(() => {
-  if (roster.status === 'ready') return t('roster.detected', roster.fighters.length)
   if (roster.status === 'error') return ''
-  return t('roster.scanning')
+  if (roster.status !== 'ready') return t('roster.scanning')
+  const total = roster.fighters.length
+  if (!filtering.value) return t('roster.detected', total)
+  return t('roster.showing', { n: visible.value.length, total }, visible.value.length)
 })
+
+/** Screen readers hear the count once typing pauses, not after every key. */
+const announcement = useDebounced(() => readout.value, 500)
+
+function clearFilters() {
+  query.value = ''
+  race.value = null
+}
 
 function errorMessage(code: ApiErrorCode | null): string {
   return t(`errors.${code ?? 'network'}`)
@@ -35,10 +56,13 @@ function errorMessage(code: ApiErrorCode | null): string {
   <div class="roster page">
     <header class="roster__intro">
       <h1 class="display">{{ t('roster.title') }}</h1>
-      <p class="roster__readout" :class="{ 'roster__readout--scanning': roster.status === 'loading' }" role="status">
+      <p class="roster__readout" :class="{ 'roster__readout--scanning': roster.status === 'loading' }" aria-hidden="true">
         {{ readout }}
       </p>
+      <p class="visually-hidden" role="status">{{ announcement }}</p>
     </header>
+
+    <RosterFilters v-model:query="query" v-model:race="race" :races :total="roster.fighters.length" />
 
     <div v-if="roster.status === 'error'" class="roster__error" role="alert">
       <h2>{{ t('roster.errorTitle') }}</h2>
@@ -46,11 +70,19 @@ function errorMessage(code: ApiErrorCode | null): string {
       <button class="btn" type="button" @click="roster.load()">{{ t('roster.retry') }}</button>
     </div>
 
-    <ul v-else-if="roster.status === 'ready'" class="roster__grid" role="list">
-      <li v-for="(fighter, index) in roster.fighters" :key="fighter.id">
-        <FighterCardView :fighter :locale :labels="cardLabels" :priority="index < EAGER_PORTRAITS" />
-      </li>
-    </ul>
+    <template v-else-if="roster.status === 'ready'">
+      <ul v-if="visible.length" class="roster__grid" role="list">
+        <li v-for="(fighter, index) in visible" :key="fighter.id">
+          <FighterCardView :fighter :locale :labels="cardLabels" :priority="index < EAGER_PORTRAITS" />
+        </li>
+      </ul>
+
+      <div v-else class="roster__empty">
+        <h2>{{ t('roster.emptyTitle') }}</h2>
+        <p>{{ t('roster.emptyBody') }}</p>
+        <button class="btn btn--quiet" type="button" @click="clearFilters">{{ t('roster.clearFilters') }}</button>
+      </div>
+    </template>
 
     <ul v-else class="roster__grid" aria-hidden="true">
       <li v-for="n in 12" :key="n"><span class="roster__placeholder"></span></li>
@@ -117,19 +149,30 @@ function errorMessage(code: ApiErrorCode | null): string {
   }
 }
 
-.roster__error {
+.roster__error,
+.roster__empty {
   max-width: 40rem;
   margin-top: var(--space-6);
   padding: var(--space-5);
+}
+
+.roster__error {
   border-left: 4px solid var(--star);
   background: rgb(224 48 30 / 0.1);
 }
 
-.roster__error h2 {
+.roster__empty {
+  border-left: 4px solid var(--ink-faint);
+  background: rgb(10 8 30 / 0.4);
+}
+
+.roster__error h2,
+.roster__empty h2 {
   font-size: var(--text-2xl);
 }
 
-.roster__error p {
+.roster__error p,
+.roster__empty p {
   margin: var(--space-2) 0 var(--space-4);
   color: var(--ink-soft);
 }

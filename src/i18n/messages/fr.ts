@@ -21,8 +21,18 @@ export const fr: Messages = {
     title: 'Choisissez vos combattants',
     scanning: 'Recherche de combattants…',
     detected: 'Aucun combattant détecté | {n} combattant détecté | {n} combattants détectés',
+    showing: 'Aucun combattant ne correspond | {n} combattant sur {total} | {n} combattants sur {total}',
     errorTitle: 'Impossible de charger les combattants',
     retry: 'Réessayer',
+    emptyTitle: 'Aucun combattant ne correspond',
+    emptyBody: 'Vérifiez l’orthographe ou choisissez une autre race. Certains noms sont ceux de l’API, en espagnol, comme Celula.',
+    clearFilters: 'Effacer la recherche et la race',
+  },
+  filters: {
+    search: 'Rechercher par nom',
+    searchPlaceholder: 'Goku, Vegeta, Freezer…',
+    race: 'Race',
+    allRaces: 'Toutes les races',
   },
   card: {
     ki: 'Ki',

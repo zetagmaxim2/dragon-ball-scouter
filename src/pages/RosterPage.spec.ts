@@ -1,4 +1,4 @@
-import { flushPromises } from '@vue/test-utils'
+import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '@/api'
 import type { Fighter } from '@/domain/fighter'
@@ -21,13 +21,23 @@ afterEach(() => {
   setLocale('en')
 })
 
+async function mountLoaded() {
+  vi.mocked(api.listFighters).mockResolvedValue(fixtureFighters)
+  const { wrapper } = await mountWithApp(RosterPage)
+  await flushPromises()
+  return wrapper
+}
+
+const cardNames = (wrapper: VueWrapper) => wrapper.findAll('.fc-name').map((name) => name.text())
+const readout = (wrapper: VueWrapper) => wrapper.get('.roster__readout').text()
+
 describe('fighter list', () => {
   it('shows placeholders while scanning, then every fighter with portrait, race and ki', async () => {
     let answer!: (fighters: Fighter[]) => void
     vi.mocked(api.listFighters).mockReturnValue(new Promise((resolve) => (answer = resolve)))
     const { wrapper } = await mountWithApp(RosterPage)
 
-    expect(wrapper.get('[role="status"]').text()).toBe('Scanning for fighters…')
+    expect(readout(wrapper)).toBe('Scanning for fighters…')
     expect(wrapper.findAll('.fc')).toHaveLength(0)
 
     answer(fixtureFighters)
@@ -35,7 +45,7 @@ describe('fighter list', () => {
 
     const cards = wrapper.findAll('.fc')
     expect(cards).toHaveLength(58)
-    expect(wrapper.get('[role="status"]').text()).toBe('58 fighters detected')
+    expect(readout(wrapper)).toBe('58 fighters detected')
     expect(cards[0]!.text()).toContain('Goku')
     expect(cards[0]!.text()).toContain('Saiyan')
     expect(cards[0]!.text()).toContain('60,000,000')
@@ -61,14 +71,52 @@ describe('fighter list', () => {
   })
 
   it('writes races and power levels the French way', async () => {
-    vi.mocked(api.listFighters).mockResolvedValue(fixtureFighters)
     setLocale('fr')
-    const { wrapper } = await mountWithApp(RosterPage)
-    await flushPromises()
+    const wrapper = await mountLoaded()
 
     const krillin = wrapper.findAll('.fc').find((card) => card.text().includes('Krillin'))!
     expect(krillin.text()).toContain('Humain')
     expect(plainSpaces(wrapper.findAll('.fc')[0]!.text())).toContain('60 000 000')
-    expect(wrapper.get('[role="status"]').text()).toBe('58 combattants détectés')
+    expect(readout(wrapper)).toBe('58 combattants détectés')
+  })
+})
+
+describe('search and race filter', () => {
+  it('narrows the list as you type a name', async () => {
+    const wrapper = await mountLoaded()
+    await wrapper.get('input[type="search"]').setValue('veg')
+
+    expect(cardNames(wrapper)).toEqual(['Vegeta', 'Vegetto'])
+    expect(readout(wrapper)).toBe('Showing 2 of 58 fighters')
+  })
+
+  it('filters by race with the chips, and combines race with the name', async () => {
+    const wrapper = await mountLoaded()
+    await wrapper.get('input[type="radio"][value="Namekian"]').setValue(true)
+    expect(cardNames(wrapper)).toHaveLength(3)
+
+    await wrapper.get('input[type="radio"][value="Saiyan"]').setValue(true)
+    await wrapper.get('input[type="search"]').setValue('go')
+    expect(cardNames(wrapper)).toEqual(['Goku', 'Gohan', 'Gotenks', 'Gogeta'])
+  })
+
+  it('suggests what to do when nobody matches, and clears both filters', async () => {
+    const wrapper = await mountLoaded()
+    await wrapper.get('input[type="radio"][value="Android"]').setValue(true)
+    await wrapper.get('input[type="search"]').setValue('frieza')
+
+    expect(wrapper.text()).toContain('No fighter matches')
+    expect(wrapper.text()).toContain('Freezer')
+
+    await wrapper.get('.roster__empty button').trigger('click')
+    expect(cardNames(wrapper)).toHaveLength(58)
+    expect((wrapper.get('input[type="search"]').element as HTMLInputElement).value).toBe('')
+  })
+
+  it('announces the number of results once typing pauses', async () => {
+    const wrapper = await mountLoaded()
+    await wrapper.get('input[type="search"]').setValue('goku')
+
+    await vi.waitFor(() => expect(wrapper.get('[role="status"]').text()).toBe('Showing 1 of 58 fighters'))
   })
 })

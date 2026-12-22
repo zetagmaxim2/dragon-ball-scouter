@@ -20,8 +20,18 @@ export const en = {
     title: 'Choose your fighters',
     scanning: 'Scanning for fighters…',
     detected: 'No fighters detected | {n} fighter detected | {n} fighters detected',
+    showing: 'No fighters match | Showing {n} of {total} fighters | Showing {n} of {total} fighters',
     errorTitle: 'Couldn’t load the fighters',
     retry: 'Try again',
+    emptyTitle: 'No fighter matches',
+    emptyBody: 'Check the spelling or pick another race. Some names are the API’s Spanish ones, like Freezer or Celula.',
+    clearFilters: 'Clear search and race',
+  },
+  filters: {
+    search: 'Search by name',
+    searchPlaceholder: 'Goku, Vegeta, Freezer…',
+    race: 'Race',
+    allRaces: 'All races',
   },
   card: {
     ki: 'Ki',
