@@ -126,6 +126,47 @@ describe('search and race filter', () => {
     expect((wrapper.get('input[type="search"]').element as HTMLInputElement).value).toBe('')
   })
 
+  it('opens with the search and race given in the URL', async () => {
+    vi.mocked(api.listFighters).mockResolvedValue(fixtureFighters)
+    const { wrapper } = await mountWithApp(RosterPage, { path: '/?q=go&race=Saiyan' })
+    await flushPromises()
+
+    expect(cardNames(wrapper)).toEqual(['Goku', 'Gohan', 'Gotenks', 'Gogeta'])
+    expect((wrapper.get('input[type="search"]').element as HTMLInputElement).value).toBe('go')
+    expect((wrapper.get('input[value="Saiyan"]').element as HTMLInputElement).checked).toBe(true)
+  })
+
+  it('keeps the URL up to date, without adding to the browser history', async () => {
+    vi.mocked(api.listFighters).mockResolvedValue(fixtureFighters)
+    const { wrapper, router } = await mountWithApp(RosterPage)
+    await flushPromises()
+    const push = vi.spyOn(router, 'push')
+
+    await wrapper.get('input[type="search"]').setValue('veg ')
+    await wrapper.get('input[value="Saiyan"]').setValue(true)
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ q: 'veg', race: 'Saiyan' })
+    // The trailing space stays in the box while the user types.
+    expect((wrapper.get('input[type="search"]').element as HTMLInputElement).value).toBe('veg ')
+
+    await wrapper.get('input[type="search"]').setValue('')
+    await wrapper.findAll('input[type="radio"]')[0]!.setValue(true) // all races
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/')
+    expect(push).not.toHaveBeenCalled()
+  })
+
+  it('follows a link to another search while the page is open', async () => {
+    vi.mocked(api.listFighters).mockResolvedValue(fixtureFighters)
+    const { wrapper, router } = await mountWithApp(RosterPage)
+    await flushPromises()
+
+    await router.push('/?race=Namekian')
+    await flushPromises()
+    expect(cardNames(wrapper)).toHaveLength(3)
+    expect((wrapper.get('input[value="Namekian"]').element as HTMLInputElement).checked).toBe(true)
+  })
+
   it('announces the number of results once typing pauses', async () => {
     const wrapper = await mountLoaded()
     await wrapper.get('input[type="search"]').setValue('goku')

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { type LocationQueryValue, useRoute, useRouter } from 'vue-router'
 import type { ApiErrorCode } from '@/api'
 import FighterCardView from '@/components/fighter-card/FighterCardView.vue'
 import RosterFilters from '@/components/RosterFilters.vue'
@@ -20,8 +21,37 @@ const roster = useRosterStore()
 usePageTitle(() => t('roster.pageTitle'))
 void roster.load()
 
-const query = ref('')
-const race = ref<string | null>(null)
+const route = useRoute()
+const router = useRouter()
+
+/** One value of the URL's query string ("?q=go"); '' when it's missing or given twice. */
+function fromUrl(value: LocationQueryValue | LocationQueryValue[] | undefined): string {
+  return typeof value === 'string' ? value : ''
+}
+
+// The search is kept in the URL, so a filtered list can be shared or bookmarked, and Back returns
+// to it. These refs drive the page and the URL follows them. replace(), not push(): typing a name
+// shouldn't fill the browser history.
+const query = ref(fromUrl(route.query.q))
+const race = ref<string | null>(fromUrl(route.query.race) || null)
+
+watch([query, race], ([q, r]) => {
+  if (route.name !== 'roster') return // leaving the page
+  const wanted = { q: q.trim() || undefined, race: r ?? undefined }
+  if (wanted.q === (fromUrl(route.query.q) || undefined) && wanted.race === (fromUrl(route.query.race) || undefined)) return
+  void router.replace({ query: { ...route.query, ...wanted } })
+})
+
+// And the other way, when a link opens another search while the page is shown.
+watch(
+  () => route.query,
+  (urlQuery) => {
+    if (route.name !== 'roster') return
+    const q = fromUrl(urlQuery.q)
+    if (q !== query.value.trim()) query.value = q // the URL has no trailing spaces: keep the user's
+    race.value = fromUrl(urlQuery.race) || null
+  },
+)
 
 // The whole roster is in memory, so filtering happens on every keystroke without a request.
 const visible = computed(() => filterFighters(roster.fighters, { query: query.value, race: race.value }))
