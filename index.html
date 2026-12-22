@@ -6,6 +6,9 @@
     <meta name="description" content="Browse Dragon Ball fighters, read their power levels and build your squad of six." />
     <meta name="theme-color" content="#15123a" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- The API (fetch, CORS) and the portraits (plain images) use separate connections: warm both. -->
+    <link rel="preconnect" href="https://dragonball-api.com" crossorigin />
+    <link rel="preconnect" href="https://dragonball-api.com" />
     <title>Dragon Ball Scouter</title>
   </head>
   <body>

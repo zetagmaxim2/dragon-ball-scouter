@@ -1,19 +1,136 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import type { ApiErrorCode } from '@/api'
+import FighterCardView from '@/components/fighter-card/FighterCardView.vue'
 import { usePageTitle } from '@/composables/usePageTitle'
+import { useLocale } from '@/i18n'
+import { useRosterStore } from '@/stores/roster'
+
+/** Cards in the first row load their portrait right away; the rest load as they scroll into view. */
+const EAGER_PORTRAITS = 6
 
 const { t } = useI18n()
+const locale = useLocale()
+const roster = useRosterStore()
+
 usePageTitle(() => t('roster.pageTitle'))
+void roster.load()
+
+const cardLabels = computed(() => ({ ki: t('card.ki'), unknownKi: t('card.unknownKi') }))
+
+/** The scouter's readout under the title. It is a live region, so changes are announced. */
+const readout = computed(() => {
+  if (roster.status === 'ready') return t('roster.detected', roster.fighters.length)
+  if (roster.status === 'error') return ''
+  return t('roster.scanning')
+})
+
+function errorMessage(code: ApiErrorCode | null): string {
+  return t(`errors.${code ?? 'network'}`)
+}
 </script>
 
 <template>
   <div class="roster page">
-    <h1 class="display">{{ t('roster.title') }}</h1>
+    <header class="roster__intro">
+      <h1 class="display">{{ t('roster.title') }}</h1>
+      <p class="roster__readout" :class="{ 'roster__readout--scanning': roster.status === 'loading' }" role="status">
+        {{ readout }}
+      </p>
+    </header>
+
+    <div v-if="roster.status === 'error'" class="roster__error" role="alert">
+      <h2>{{ t('roster.errorTitle') }}</h2>
+      <p>{{ errorMessage(roster.error) }}</p>
+      <button class="btn" type="button" @click="roster.load()">{{ t('roster.retry') }}</button>
+    </div>
+
+    <ul v-else-if="roster.status === 'ready'" class="roster__grid" role="list">
+      <li v-for="(fighter, index) in roster.fighters" :key="fighter.id">
+        <FighterCardView :fighter :locale :labels="cardLabels" :priority="index < EAGER_PORTRAITS" />
+      </li>
+    </ul>
+
+    <ul v-else class="roster__grid" aria-hidden="true">
+      <li v-for="n in 12" :key="n"><span class="roster__placeholder"></span></li>
+    </ul>
   </div>
 </template>
 
 <style scoped>
 .roster {
   padding-top: var(--space-7);
+}
+
+.roster__readout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.6em;
+  margin: var(--space-3) 0 0;
+  color: var(--scouter);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The scouter's indicator light. */
+.roster__readout:not(:empty)::before {
+  content: '';
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.roster__readout--scanning::before {
+  animation: blink 0.9s steps(2, jump-none) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.roster__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 42vw), 1fr));
+  gap: var(--space-6) var(--space-3);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roster__placeholder {
+  display: block;
+  aspect-ratio: 4 / 5.6;
+  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+  background: linear-gradient(180deg, rgb(201 192 230 / 0.12), rgb(201 192 230 / 0.04));
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.roster__error {
+  max-width: 40rem;
+  margin-top: var(--space-6);
+  padding: var(--space-5);
+  border-left: 4px solid var(--star);
+  background: rgb(224 48 30 / 0.1);
+}
+
+.roster__error h2 {
+  font-size: var(--text-2xl);
+}
+
+.roster__error p {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--ink-soft);
 }
 </style>

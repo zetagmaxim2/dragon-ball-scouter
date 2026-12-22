@@ -1,0 +1,78 @@
+/* The fighter card. Shared by the app's roster and the <fighter-card> widget, so it depends on no
+   app styles and every class starts with fc- (in the app this file is global). */
+.fc {
+  --fc-aura: #b3a9d6; /* set per race */
+  --fc-surface: #1b1547;
+  --fc-ink: #f6f2ff;
+  --fc-reading: #5ef2a0;
+  --fc-slant: 0.75rem;
+
+  position: relative;
+  display: block;
+  color: var(--fc-ink);
+  text-decoration: none;
+}
+
+/* Portrait window, slanted like a select screen. The API's images are tall full-body cutouts on a
+   transparent background: the frame shows head to waist, over a glow in the race's colour. */
+.fc-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  clip-path: polygon(var(--fc-slant) 0, 100% 0, calc(100% - var(--fc-slant)) 100%, 0 100%);
+  background:
+    radial-gradient(70% 55% at 50% 40%, color-mix(in srgb, var(--fc-aura) 50%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--fc-aura) 16%, var(--fc-surface)), var(--fc-surface));
+}
+
+.fc-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transform-origin: 50% 15%;
+  transition: transform 200ms ease-out;
+}
+
+.fc-plate {
+  position: relative;
+  display: grid;
+  gap: 0.125rem;
+  margin: -2.75rem 0.5rem 0 -0.375rem;
+  padding: 0.5rem calc(var(--fc-slant) + 0.25rem) 0.5625rem calc(var(--fc-slant) + 0.375rem);
+  clip-path: polygon(var(--fc-slant) 0, 100% 0, calc(100% - var(--fc-slant)) 100%, 0 100%);
+  background: linear-gradient(90deg, rgb(10 8 30 / 0.94), rgb(10 8 30 / 0.82));
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--fc-aura) 70%, transparent);
+}
+
+.fc-name {
+  font-size: 1.3125rem;
+  font-weight: 850;
+  font-stretch: 62%;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.fc-race {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--fc-aura);
+}
+
+.fc-reading {
+  font-size: 0.875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  color: var(--fc-reading);
+}
+
+.fc-reading-label {
+  margin-right: 0.25em;
+  font-weight: 500;
+  opacity: 0.8;
+}

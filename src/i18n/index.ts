@@ -1,4 +1,5 @@
-import { createI18n } from 'vue-i18n'
+import { computed, type ComputedRef } from 'vue'
+import { createI18n, useI18n } from 'vue-i18n'
 import { intlLocale, isLocale, type Locale } from '@/domain/locale'
 import { en, type Messages } from './messages/en'
 import { fr } from './messages/fr'
@@ -28,6 +29,12 @@ export const i18n = createI18n({
 export function currentLocale(): Locale {
   const locale = i18n.global.locale.value
   return isLocale(locale) ? locale : 'en'
+}
+
+/** The current language as a Locale, for code that formats numbers or names outside vue-i18n. */
+export function useLocale(): ComputedRef<Locale> {
+  const { locale } = useI18n()
+  return computed(() => (isLocale(locale.value) ? locale.value : 'en'))
 }
 
 /** Switches the interface language and keeps <html lang> in sync, so screen readers switch voice too. */

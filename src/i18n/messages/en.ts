@@ -18,6 +18,21 @@ export const en = {
   roster: {
     pageTitle: 'Fighters',
     title: 'Choose your fighters',
+    scanning: 'Scanning for fighters…',
+    detected: 'No fighters detected | {n} fighter detected | {n} fighters detected',
+    errorTitle: 'Couldn’t load the fighters',
+    retry: 'Try again',
+  },
+  card: {
+    ki: 'Ki',
+    unknownKi: 'Unknown',
+  },
+  errors: {
+    network: 'Check your internet connection, then try again.',
+    timeout: 'The Dragon Ball API is taking too long to answer. Try again in a moment.',
+    http: 'The Dragon Ball API ran into a problem. Try again in a moment.',
+    invalid_response: 'The Dragon Ball API sent data the scouter can’t read. Try again in a moment.',
+    not_found: 'There is no fighter at this address.',
   },
   notFound: {
     title: 'Page not found',

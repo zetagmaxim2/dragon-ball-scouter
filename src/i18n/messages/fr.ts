@@ -19,6 +19,21 @@ export const fr: Messages = {
   roster: {
     pageTitle: 'Combattants',
     title: 'Choisissez vos combattants',
+    scanning: 'Recherche de combattants…',
+    detected: 'Aucun combattant détecté | {n} combattant détecté | {n} combattants détectés',
+    errorTitle: 'Impossible de charger les combattants',
+    retry: 'Réessayer',
+  },
+  card: {
+    ki: 'Ki',
+    unknownKi: 'Inconnu',
+  },
+  errors: {
+    network: 'Vérifiez votre connexion Internet, puis réessayez.',
+    timeout: 'L’API Dragon Ball met trop de temps à répondre. Réessayez dans un instant.',
+    http: 'L’API Dragon Ball a rencontré un problème. Réessayez dans un instant.',
+    invalid_response: 'L’API Dragon Ball a envoyé des données que le scouter ne peut pas lire. Réessayez dans un instant.',
+    not_found: 'Aucun combattant ne se trouve à cette adresse.',
   },
   notFound: {
     title: 'Page introuvable',
