@@ -213,12 +213,3 @@ export function addPowers(a: Power, b: Power): Power {
   if (a.googolplex || b.googolplex) return a.googolplex ? a : b
   return { value: a.value + b.value, googolplex: false }
 }
-
-/**
- * Orders of magnitude, for gauges on a log scale: 60,000,000 -> 7.8.
- * Zero is -Infinity and any googolplex is +Infinity (always off the chart).
- */
-export function powerMagnitude(power: Power): number {
-  if (power.googolplex) return Number.POSITIVE_INFINITY
-  return power.value > 0 ? Math.log10(power.value) : Number.NEGATIVE_INFINITY
-}

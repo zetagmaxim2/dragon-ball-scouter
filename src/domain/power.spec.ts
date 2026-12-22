@@ -8,7 +8,6 @@ import {
   formatPower,
   parseApiPower,
   parsePowerInput,
-  powerMagnitude,
   type Power,
 } from './power'
 
@@ -144,11 +143,5 @@ describe('comparing and adding power levels', () => {
     expect(addPowers(power(9000), power(1000))).toEqual(power(10_000))
     expect(addPowers(power(9e25), power(969, true))).toEqual(power(969, true))
     expect(addPowers(power(1, true), power(2, true))).toEqual(power(3, true))
-  })
-
-  it('gives orders of magnitude for log-scale gauges', () => {
-    expect(powerMagnitude(power(1e9))).toBe(9)
-    expect(powerMagnitude(power(0))).toBe(Number.NEGATIVE_INFINITY)
-    expect(powerMagnitude(power(1, true))).toBe(Number.POSITIVE_INFINITY)
   })
 })
