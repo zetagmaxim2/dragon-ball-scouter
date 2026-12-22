@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureFighter, fixtureMember } from '@/test/fighters'
-import { checkNickname, checkPower, joinBlocker, powerCap, SQUAD_SIZE } from './squad'
+import { checkNickname, checkPower, joinBlocker, powerCap, SQUAD_SIZE, totalPower } from './squad'
 
 const SIX = ['Goku', 'Vegeta', 'Piccolo', 'Bulma', 'Freezer', 'Zarbon'].map((name) => fixtureMember(name))
 
@@ -10,6 +10,25 @@ describe('joinBlocker', () => {
     expect(joinBlocker([fixtureMember('Goku')], 1)).toBe('already_in')
     expect(SIX).toHaveLength(SQUAD_SIZE)
     expect(joinBlocker(SIX, 99)).toBe('full')
+  })
+})
+
+describe('totalPower', () => {
+  it('adds up every member’s power level', () => {
+    expect(totalPower([])).toEqual({ value: 0, googolplex: false })
+    const squad = [
+      fixtureMember('Goku', 'Kakarot', { value: 3e9, googolplex: false }),
+      fixtureMember('Vegeta', 'Prince', { value: 1.5e9, googolplex: false }),
+    ]
+    expect(totalPower(squad)).toEqual({ value: 4.5e9, googolplex: false })
+  })
+
+  it('stays a googolplex when one member has one', () => {
+    const squad = [
+      fixtureMember('Goku', 'Kakarot', { value: 3e9, googolplex: false }),
+      fixtureMember('Vegeta', 'Prince', { value: 969, googolplex: true }),
+    ]
+    expect(totalPower(squad)).toEqual({ value: 969, googolplex: true })
   })
 })
 

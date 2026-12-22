@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { formatPower } from '@/domain/power'
 import { raceAura, raceName } from '@/domain/race'
-import { SQUAD_SIZE, type SquadMember } from '@/domain/squad'
+import { SQUAD_SIZE, totalPower, type SquadMember } from '@/domain/squad'
 import { useLocale } from '@/i18n'
 import { useSquadStore } from '@/stores/squad'
 
@@ -16,6 +16,7 @@ const heading = useTemplateRef<HTMLElement>('heading')
 usePageTitle(() => t('squad.pageTitle'))
 
 const openSlots = computed(() => SQUAD_SIZE - squad.members.length)
+const total = computed(() => formatPower(totalPower(squad.members), locale.value))
 const announcement = ref('')
 
 function remove(member: SquadMember) {
@@ -31,6 +32,10 @@ function remove(member: SquadMember) {
     <header>
       <h1 ref="heading" class="display" tabindex="-1">{{ t('squad.title') }}</h1>
       <p class="squad__count">{{ t('squad.count', { n: squad.members.length, max: SQUAD_SIZE }, squad.members.length) }}</p>
+      <dl v-if="squad.members.length" class="squad__total">
+        <dt>{{ t('squad.total') }}</dt>
+        <dd>{{ total }}</dd>
+      </dl>
       <p class="visually-hidden" role="status">{{ announcement }}</p>
     </header>
 
@@ -81,6 +86,32 @@ function remove(member: SquadMember) {
   color: var(--scouter);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* The squad's combined reading, styled like the scouter reading on a fighter's page. */
+.squad__total {
+  display: inline-grid;
+  gap: var(--space-1);
+  margin: var(--space-5) 0 0;
+  padding: var(--space-3) var(--space-7) var(--space-3) var(--space-4);
+  border-left: 3px solid var(--scouter);
+  background: linear-gradient(90deg, rgb(94 242 160 / 0.1), rgb(94 242 160 / 0.02) 70%, transparent);
+}
+
+.squad__total dt {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.squad__total dd {
+  margin: 0;
+  color: var(--scouter);
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  font-stretch: var(--stretch-heading);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  text-shadow: 0 0 18px rgb(94 242 160 / 0.35);
 }
 
 .squad__empty {

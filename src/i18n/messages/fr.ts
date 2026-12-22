@@ -103,6 +103,7 @@ export const fr: Messages = {
     empty: 'Votre équipe est vide. Ouvrez la page d’un combattant pour l’ajouter, jusqu’à six.',
     browse: 'Trouver des combattants',
     openSlot: 'Place libre',
+    total: 'Puissance totale',
     power: 'Puissance',
     remove: 'Retirer',
     removeLabel: 'Retirer {name}',

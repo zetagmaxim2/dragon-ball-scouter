@@ -17,6 +17,21 @@ describe('squad page', () => {
     expect(wrapper.text()).toContain('Your squad is empty')
     expect(wrapper.get('.squad__empty a').attributes('href')).toBe('/')
     expect(wrapper.findAll('.slot--open')).toHaveLength(6)
+    expect(wrapper.find('.squad__total').exists()).toBe(false)
+  })
+
+  it('adds up the squad’s power level, in the interface language', async () => {
+    const { wrapper } = await mountWithApp(SquadPage)
+    const squad = useSquadStore()
+    squad.add(fixtureMember('Goku', 'Kakarot', { value: 3e9, googolplex: false }))
+    squad.add(fixtureMember('Vegeta', 'Prince', { value: 1.5e9, googolplex: false }))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('.squad__total dt').text()).toBe('Total power')
+    expect(wrapper.get('.squad__total dd').text()).toBe('4.5 billion')
+
+    setLocale('fr')
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('.squad__total dd').text()).toBe('4,5 milliards')
   })
 
   it('shows each member with nickname and power, and the open slots', async () => {

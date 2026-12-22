@@ -1,7 +1,7 @@
 // Squad rules, as plain functions: the store enforces them and the form explains them.
 import type { Fighter } from './fighter'
 import type { Locale } from './locale'
-import { comparePowers, parsePowerInput, type Power } from './power'
+import { addPowers, comparePowers, parsePowerInput, type Power } from './power'
 
 export const SQUAD_SIZE = 6
 export const NICKNAME_MIN_LENGTH = 2
@@ -43,6 +43,11 @@ export function cleanNickname(raw: string): string {
 export function isNicknameTaken(members: readonly SquadMember[], nickname: string): boolean {
   const key = cleanNickname(nickname).toLocaleLowerCase()
   return members.some((member) => member.nickname.toLocaleLowerCase() === key)
+}
+
+/** The squad's combined power level. addPowers keeps googolplex levels right. */
+export function totalPower(members: readonly SquadMember[]): Power {
+  return members.reduce<Power>((sum, member) => addPowers(sum, member.power), { value: 0, googolplex: false })
 }
 
 export function checkNickname(raw: string, members: readonly SquadMember[]): NicknameError | null {

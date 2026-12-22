@@ -101,6 +101,7 @@ export const en = {
     empty: 'Your squad is empty. Open a fighter’s page to add them, up to six.',
     browse: 'Find fighters',
     openSlot: 'Open slot',
+    total: 'Total power',
     power: 'Power',
     remove: 'Remove',
     removeLabel: 'Remove {name}',
