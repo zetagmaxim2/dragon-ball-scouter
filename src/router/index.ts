@@ -10,6 +10,7 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/FighterPage.vue'),
     props: (route) => ({ id: Number(route.params.id) }),
   },
+  { path: '/squad', name: 'squad', component: () => import('@/pages/SquadPage.vue') },
   // Lazy-loaded: rarely seen, so it stays out of the main bundle.
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/pages/NotFoundPage.vue') },
 ]

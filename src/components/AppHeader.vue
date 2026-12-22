@@ -2,9 +2,12 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Locale } from '@/domain/locale'
+import { SQUAD_SIZE } from '@/domain/squad'
 import { setLocale } from '@/i18n'
+import { useSquadStore } from '@/stores/squad'
 
 const { t, locale } = useI18n()
+const squad = useSquadStore()
 
 /** The switch shows the other language, written in that language ("Français" / "English"). */
 const otherLocale = computed<Locale>(() => (locale.value === 'fr' ? 'en' : 'fr'))
@@ -37,6 +40,19 @@ const otherLocale = computed<Locale>(() => (locale.value === 'fr' ? 'en' : 'fr')
 
       <nav class="site-nav" :aria-label="t('nav.label')">
         <RouterLink to="/">{{ t('nav.fighters') }}</RouterLink>
+        <RouterLink to="/squad" class="squad-link">
+          {{ t('nav.squad') }}
+          <!-- One orb per slot: how full the squad is, at a glance. -->
+          <span class="squad-link__orbs" aria-hidden="true">
+            <span
+              v-for="n in SQUAD_SIZE"
+              :key="n"
+              class="squad-link__orb"
+              :class="{ 'squad-link__orb--filled': n <= squad.members.length }"
+            ></span>
+          </span>
+          <span class="visually-hidden">{{ t('nav.squadCount', { n: squad.members.length, max: SQUAD_SIZE }, squad.members.length) }}</span>
+        </RouterLink>
       </nav>
 
       <button type="button" class="lang-switch" :lang="otherLocale" @click="setLocale(otherLocale)">
@@ -129,5 +145,42 @@ const otherLocale = computed<Locale>(() => (locale.value === 'fr' ? 'en' : 'fr')
 .lang-switch:hover {
   color: var(--ink);
   border-color: var(--ink-faint);
+}
+
+.squad-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.squad-link__orbs {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.squad-link__orb {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid var(--ink-faint);
+  border-radius: 50%;
+}
+
+.squad-link__orb--filled {
+  border-color: transparent;
+  background: radial-gradient(circle at 35% 30%, #ffe3a3, var(--orange) 45%, #e06400);
+  box-shadow: 0 0 6px rgb(255 155 31 / 0.7);
+}
+
+/* Phones: the navigation gets its own row under the logo and language switch. */
+@media (max-width: 34rem) {
+  .site-nav {
+    order: 3;
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+
+  .lang-switch {
+    margin-inline-start: auto;
+  }
 }
 </style>

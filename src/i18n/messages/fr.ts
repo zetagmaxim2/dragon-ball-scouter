@@ -9,6 +9,8 @@ export const fr: Messages = {
     label: 'Principal',
     skipToContent: 'Aller au contenu',
     fighters: 'Combattants',
+    squad: 'Mon équipe',
+    squadCount: 'aucun combattant sur {max} | {n} combattant sur {max} | {n} combattants sur {max}',
     otherLanguage: 'English',
   },
   footer: {
@@ -62,6 +64,18 @@ export const fr: Messages = {
     http: 'L’API Dragon Ball a rencontré un problème. Réessayez dans un instant.',
     invalid_response: 'L’API Dragon Ball a envoyé des données que le scouter ne peut pas lire. Réessayez dans un instant.',
     not_found: 'Aucun combattant ne se trouve à cette adresse.',
+  },
+  squad: {
+    pageTitle: 'Mon équipe',
+    title: 'Mon équipe',
+    count: 'Aucun combattant pour l’instant | {n} combattant sur {max} | {n} combattants sur {max}',
+    empty: 'Votre équipe est vide. Ouvrez la page d’un combattant pour l’ajouter, jusqu’à six.',
+    browse: 'Trouver des combattants',
+    openSlot: 'Place libre',
+    power: 'Puissance',
+    remove: 'Retirer',
+    removeLabel: 'Retirer {name}',
+    removed: '{name} a quitté l’équipe.',
   },
   notFound: {
     title: 'Page introuvable',

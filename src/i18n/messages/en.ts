@@ -8,6 +8,8 @@ export const en = {
     label: 'Main',
     skipToContent: 'Skip to content',
     fighters: 'Fighters',
+    squad: 'My squad',
+    squadCount: '{n} of {max} fighters',
     otherLanguage: 'Français',
   },
   footer: {
@@ -61,6 +63,18 @@ export const en = {
     http: 'The Dragon Ball API ran into a problem. Try again in a moment.',
     invalid_response: 'The Dragon Ball API sent data the scouter can’t read. Try again in a moment.',
     not_found: 'There is no fighter at this address.',
+  },
+  squad: {
+    pageTitle: 'My squad',
+    title: 'My squad',
+    count: 'No fighters yet | {n} of {max} fighters | {n} of {max} fighters',
+    empty: 'Your squad is empty. Open a fighter’s page to add them, up to six.',
+    browse: 'Find fighters',
+    openSlot: 'Open slot',
+    power: 'Power',
+    remove: 'Remove',
+    removeLabel: 'Remove {name}',
+    removed: '{name} left the squad.',
   },
   notFound: {
     title: 'Page not found',
