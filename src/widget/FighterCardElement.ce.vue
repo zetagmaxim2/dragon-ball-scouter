@@ -65,8 +65,8 @@ function select() {
 <template>
   <FighterCardView v-if="fighter" :fighter :locale="lang" :labels="text" selectable :selected @click="select" />
   <div v-else class="fc">
-    <span class="fc-frame"></span>
-    <span class="fc-plate">
+    <span class="fc-panel"></span>
+    <span class="fc-info">
       <span class="fc-message">{{ message }}</span>
     </span>
   </div>

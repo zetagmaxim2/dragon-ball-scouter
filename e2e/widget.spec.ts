@@ -27,7 +27,7 @@ test('speaks French when asked to', async ({ page }) => {
 
 test('takes the page’s theme through CSS custom properties', async ({ page }) => {
   const themed = page.locator('.light-theme fighter-card').first()
-  await expect(themed.locator('.fc-plate')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await expect(themed.locator('.fc-name')).toHaveCSS('color', 'rgb(31, 31, 39)')
   await expect(themed.locator('.fc-name')).toHaveCSS('font-family', 'Georgia, serif')
   await expect(themed).toHaveCSS('width', '176px') // --fighter-card-width: 11rem
 })

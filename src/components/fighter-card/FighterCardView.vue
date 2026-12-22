@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// A fighter's card: portrait on their race's aura, name plate and scouter reading.
+// A fighter's card: their cutout standing in a box lit in their race's colour, with their name,
+// race and scouter reading.
 // Presentational only. Its styles live in fighter-card.css (not in this file), so the same look
 // can be loaded globally in the app and inside the Shadow DOM of the <fighter-card> widget.
 import { computed } from 'vue'
@@ -42,10 +43,8 @@ const reading = computed(() =>
     :aria-pressed="tag === 'button' ? String(selected) : undefined"
     :style="{ '--fc-race-aura': raceAura(fighter.race) }"
   >
-    <span v-if="tag === 'button' && selected" class="fc-badge" aria-hidden="true">
-      <svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>
-    </span>
-    <span class="fc-frame">
+    <span class="fc-panel"></span>
+    <span class="fc-stage">
       <img
         v-if="fighter.image"
         class="fc-portrait"
@@ -57,10 +56,13 @@ const reading = computed(() =>
         height="500"
       />
     </span>
-    <span class="fc-plate">
+    <span class="fc-info">
       <span class="fc-name">{{ fighter.name }}</span>
       <span class="fc-race">{{ raceName(fighter.race, locale) }}</span>
       <span class="fc-reading"><span class="fc-reading-label">{{ labels.ki }}</span> {{ reading }}</span>
+    </span>
+    <span v-if="tag === 'button' && selected" class="fc-badge" aria-hidden="true">
+      <svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>
     </span>
   </component>
 </template>

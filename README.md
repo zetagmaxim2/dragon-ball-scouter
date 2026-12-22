@@ -58,7 +58,7 @@ can be themed. GitHub Actions runs every check on each push, and `vercel.json` s
 | `locale` | `en` or `fr`. By default, the closest `lang` attribute on the page. |
 | `selected` | Shows the card as selected (`aria-pressed`). |
 | `fighter-select` | Event with `{ id, name, race }`. It bubbles and is composed, so one listener can hear every card. |
-| `--fighter-card-*` | Theming: `width`, `font`, `aura`, `surface`, `plate`, `text`, `reading`, `lock` (focus and selection), `slant`. |
+| `--fighter-card-*` | Theming: `width`, `font`, `aura`, `surface`, `text`, `reading`, `lock` (hover and selection). |
 
 The page owns the selection, as with a native control: it hears the event and sets `selected`, so
 it can allow one card or several. The demo page also shows a light theme made only with these

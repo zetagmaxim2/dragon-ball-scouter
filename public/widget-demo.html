@@ -51,11 +51,11 @@
       }
 
       /* Until the script has defined the element, keep its space, so nothing jumps when the cards
-         appear: the portrait is 5:4 of the width, and the name plate adds about 2rem. */
+         appear. A card is always 2:3. */
       fighter-card:not(:defined) {
         display: inline-block;
         width: var(--fighter-card-width, 12rem);
-        height: calc(var(--fighter-card-width, 12rem) * 1.25 + 2.07rem);
+        aspect-ratio: 2 / 3;
       }
 
       .cards {
@@ -70,11 +70,9 @@
         --fighter-card-width: 11rem;
         --fighter-card-font: Georgia, serif;
         --fighter-card-surface: #ffffff;
-        --fighter-card-plate: #ffffff;
         --fighter-card-text: #1f1f27;
         --fighter-card-reading: #0b6e4f;
         --fighter-card-lock: #0b6e4f;
-        --fighter-card-slant: 0px;
       }
 
       #events {
@@ -119,17 +117,15 @@
       <h2>Themed by the page</h2>
       <p>
         The page's CSS can't reach inside the card, but CSS custom properties are inherited through its Shadow DOM.
-        These cards get the page's colours, font and straight edges, with no change to the widget:
+        These cards get the page's colours, font and size, with no change to the widget:
       </p>
       <pre><code>.light-theme fighter-card {
   --fighter-card-width: 11rem;
   --fighter-card-font: Georgia, serif;
   --fighter-card-surface: #ffffff;
-  --fighter-card-plate: #ffffff;
   --fighter-card-text: #1f1f27;
   --fighter-card-reading: #0b6e4f;
   --fighter-card-lock: #0b6e4f;
-  --fighter-card-slant: 0px;
 }</code></pre>
       <div class="cards light-theme">
         <fighter-card fighter-id="10"></fighter-card>
@@ -137,7 +133,7 @@
         <fighter-card fighter-id="7"></fighter-card>
       </div>
       <p>
-        Also available: <code>--fighter-card-aura</code>, one colour instead of each race's glow.
+        Also available: <code>--fighter-card-aura</code>, one colour instead of each race's own.
       </p>
     </main>
 

@@ -1,25 +1,25 @@
 // Races as the API names them, with the colour of their aura and their French name.
-// The aura colours tint each fighter's card; the race filter chips use them too, so they double
+// The aura colours light each fighter's card; the race filter chips use them too, so they double
 // as the colour legend.
 import type { Locale } from './locale'
 
 const AURAS: Record<string, string> = {
-  Saiyan: '#ffd23f',
-  'Jiren Race': '#ff9668',
-  God: '#ff5c7a',
-  Majin: '#ff8ad6',
-  'Frieza Race': '#c58bff',
-  Angel: '#c4d8ff',
-  Human: '#7aa7ff',
-  Android: '#4fd9ff',
-  Nucleico: '#3fe0c0',
-  'Nucleico benigno': '#a3f2cd',
-  Namekian: '#82e060',
-  Evil: '#d8f04a',
+  Saiyan: '#ffb51f',
+  'Jiren Race': '#ff7a45',
+  God: '#ff5470',
+  Majin: '#ff7ccb',
+  'Frieza Race': '#b684ff',
+  Angel: '#b7cbff',
+  Human: '#5f97ff',
+  Android: '#35c6f4',
+  Nucleico: '#2bd3b1',
+  'Nucleico benigno': '#8ee6bd',
+  Namekian: '#74d84f',
+  Evil: '#cfe63c',
 }
 
 /** For races the API may add later. */
-const DEFAULT_AURA = '#b3a9d6'
+const DEFAULT_AURA = '#9fa9c0'
 
 const FRENCH_NAMES: Record<string, string> = {
   Human: 'Humain',
