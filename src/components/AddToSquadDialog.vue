@@ -157,29 +157,30 @@ defineExpose({ open })
 
 <style scoped>
 .recruit {
-  width: min(100% - 2 * var(--space-4), 34rem);
+  width: min(100% - 2 * var(--space-4), 32rem);
   max-height: calc(100dvh - 2 * var(--space-4));
   padding: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-top: 3px solid var(--orange);
   background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.55);
 }
 
 .recruit::backdrop {
-  background: rgb(8 6 24 / 0.72);
+  background: rgb(5 7 11 / 0.8);
 }
 
 .recruit__form {
   display: grid;
   gap: var(--space-5);
-  padding: var(--space-6);
+  padding: var(--space-5);
 }
 
 .recruit__title {
   font-size: var(--text-3xl);
+  font-weight: 800;
   font-stretch: var(--stretch-display);
+  text-transform: uppercase;
 }
 
 .field {
@@ -201,10 +202,9 @@ defineExpose({ open })
   min-height: 3rem;
   margin-top: var(--space-1);
   padding: 0 var(--space-3);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--ink-faint);
+  border: 1px solid var(--line-strong);
   border-radius: 0;
-  background: rgb(10 8 30 / 0.6);
+  background: var(--ground);
   font-size: var(--text-lg);
 }
 
@@ -215,7 +215,7 @@ defineExpose({ open })
 
 .field--invalid .field__input {
   border-color: var(--star-text);
-  border-left-color: var(--star);
+  box-shadow: inset 3px 0 0 var(--star-text);
 }
 
 .field__error {
@@ -227,16 +227,20 @@ defineExpose({ open })
 
 .recruit__reading {
   justify-self: start;
-  min-height: 2rem;
-  padding: 0;
-  border: 0;
+  min-height: 2.5rem;
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
   background: none;
   color: var(--scouter);
   font-size: var(--text-sm);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  line-height: 1.4;
   cursor: pointer;
+}
+
+.recruit__reading:hover {
+  border-color: var(--scouter);
 }
 
 .recruit__actions {

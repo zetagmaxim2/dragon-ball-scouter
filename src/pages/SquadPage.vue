@@ -29,9 +29,11 @@ function remove(member: SquadMember) {
 
 <template>
   <div class="squad page">
-    <header>
-      <h1 ref="heading" class="display" tabindex="-1">{{ t('squad.title') }}</h1>
-      <p class="squad__count">{{ t('squad.count', { n: squad.members.length, max: SQUAD_SIZE }, squad.members.length) }}</p>
+    <header class="squad__intro">
+      <div>
+        <h1 ref="heading" class="display" tabindex="-1">{{ t('squad.title') }}</h1>
+        <p class="squad__count">{{ t('squad.count', { n: squad.members.length, max: SQUAD_SIZE }, squad.members.length) }}</p>
+      </div>
       <dl v-if="squad.members.length" class="squad__total">
         <dt>{{ t('squad.total') }}</dt>
         <dd>{{ total }}</dd>
@@ -44,20 +46,24 @@ function remove(member: SquadMember) {
       <RouterLink class="btn" to="/">{{ t('squad.browse') }}</RouterLink>
     </div>
 
+    <!-- The line-up: six slots, each the same box as a fighter's card (fighter-card.css). -->
     <ul class="squad__slots" role="list">
-      <li v-for="member in squad.members" :key="member.fighterId" class="slot" :style="{ '--aura': raceAura(member.race) }">
-        <span class="slot__frame">
-          <img v-if="member.image" :src="member.image" alt="" loading="lazy" decoding="async" />
-        </span>
-        <div class="slot__plate">
-          <p class="slot__nickname">{{ member.nickname }}</p>
-          <p class="slot__fighter">
-            <RouterLink :to="{ name: 'fighter', params: { id: member.fighterId } }">{{ member.name }}</RouterLink>
-            <span class="slot__race">{{ raceName(member.race, locale) }}</span>
-          </p>
-          <p class="slot__power">
-            <span class="slot__label">{{ t('squad.power') }}</span> {{ formatPower(member.power, locale) }}
-          </p>
+      <li v-for="member in squad.members" :key="member.fighterId" class="slot" :style="{ '--fc-race-aura': raceAura(member.race) }">
+        <div class="fc">
+          <span class="fc-panel"></span>
+          <span class="fc-stage">
+            <img v-if="member.image" class="fc-portrait" :src="member.image" alt="" width="400" height="500" decoding="async" />
+          </span>
+          <div class="fc-info">
+            <p class="fc-name slot__nickname">{{ member.nickname }}</p>
+            <p class="fc-race">
+              <RouterLink :to="{ name: 'fighter', params: { id: member.fighterId } }">{{ member.name }}</RouterLink>
+              <span class="slot__race">{{ raceName(member.race, locale) }}</span>
+            </p>
+            <p class="fc-reading">
+              <span class="fc-reading-label">{{ t('squad.power') }}</span> {{ formatPower(member.power, locale) }}
+            </p>
+          </div>
         </div>
         <button
           type="button"
@@ -69,8 +75,11 @@ function remove(member: SquadMember) {
         </button>
       </li>
       <li v-for="n in openSlots" :key="`open-${n}`" class="slot slot--open">
-        <span class="slot__frame"><span class="slot__orb" aria-hidden="true"></span></span>
-        <p class="slot__open">{{ t('squad.openSlot') }}</p>
+        <div class="fc">
+          <span class="fc-panel"></span>
+          <span class="slot__orb" aria-hidden="true"></span>
+          <p class="slot__open">{{ t('squad.openSlot') }}</p>
+        </div>
       </li>
     </ul>
   </div>
@@ -78,29 +87,43 @@ function remove(member: SquadMember) {
 
 <style scoped>
 .squad {
-  padding-top: var(--space-7);
+  padding-top: var(--space-6);
+}
+
+.squad__intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+}
+
+@media (min-width: 56rem) {
+  .squad {
+    padding-top: var(--space-7);
+  }
 }
 
 .squad__count {
-  margin: var(--space-3) 0 0;
-  color: var(--scouter);
+  margin: var(--space-2) 0 0;
+  color: var(--ink-soft);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-/* The squad's combined reading, styled like the scouter reading on a fighter's page. */
+/* The squad's combined reading, in the same cell as the readings on a fighter's page. */
 .squad__total {
-  display: inline-grid;
-  gap: var(--space-1);
-  margin: var(--space-5) 0 0;
-  padding: var(--space-3) var(--space-7) var(--space-3) var(--space-4);
-  border-left: 3px solid var(--scouter);
-  background: linear-gradient(90deg, rgb(94 242 160 / 0.1), rgb(94 242 160 / 0.02) 70%, transparent);
+  min-width: 15rem;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  background: var(--panel);
 }
 
 .squad__total dt {
-  color: var(--ink-soft);
+  color: var(--ink-faint);
   font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .squad__total dd {
@@ -108,10 +131,9 @@ function remove(member: SquadMember) {
   color: var(--scouter);
   font-size: var(--text-3xl);
   font-weight: 800;
-  font-stretch: var(--stretch-heading);
+  font-stretch: var(--stretch-display);
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
-  text-shadow: 0 0 18px rgb(94 242 160 / 0.35);
 }
 
 .squad__empty {
@@ -124,126 +146,70 @@ function remove(member: SquadMember) {
   font-size: var(--text-lg);
 }
 
+/* Two, three, then all six slots side by side. */
 .squad__slots {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 42vw), 1fr));
-  gap: var(--space-6) var(--space-3);
-  margin: var(--space-6) 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-4);
+  margin: var(--space-5) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.slot {
-  --aura: var(--ink-faint);
-  position: relative;
-  display: grid;
-  align-content: start;
+@media (min-width: 40rem) {
+  .squad__slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
-.slot__frame {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
-  background:
-    radial-gradient(70% 55% at 50% 40%, color-mix(in srgb, var(--aura) 45%, transparent), transparent 72%),
-    rgb(27 21 71 / 0.85);
-}
-
-.slot__frame img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 0;
-}
-
-.slot__plate {
-  position: relative;
-  margin: -2.5rem var(--space-2) 0 calc(-1 * var(--space-1));
-  padding: var(--space-2) calc(var(--slant) + var(--space-1)) var(--space-2) calc(var(--slant) + var(--space-2));
-  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
-  background: linear-gradient(90deg, rgb(10 8 30 / 0.94), rgb(10 8 30 / 0.82));
-  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--aura) 70%, transparent);
-}
-
-.slot__plate p {
-  margin: 0;
-}
-
-.slot__nickname {
-  font-size: var(--text-xl);
-  font-weight: 850;
-  font-stretch: var(--stretch-display);
-  line-height: 1.05;
-  overflow-wrap: anywhere;
-}
-
-.slot__fighter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.slot__fighter a {
-  color: var(--ink-soft);
+@media (min-width: 60rem) {
+  .squad__slots {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 .slot__race {
-  color: var(--aura);
-}
-
-.slot__power {
-  color: var(--scouter);
-  font-size: var(--text-sm);
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-.slot__label {
-  font-weight: 500;
-  opacity: 0.8;
+  color: var(--ink-soft);
 }
 
 .slot__remove {
-  justify-self: start;
-  min-height: 2.25rem;
-  margin-top: var(--space-2);
+  width: 100%;
+  min-height: 2.5rem;
+  margin-top: var(--space-3);
   padding: 0 var(--space-3);
-  border: 1px solid rgb(255 138 122 / 0.45);
-  border-radius: 999px;
-  background: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
   color: var(--star-text);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 650;
   cursor: pointer;
 }
 
 .slot__remove:hover {
   border-color: var(--star-text);
-  background: rgb(224 48 30 / 0.12);
 }
 
-/* An open slot waits for a fighter: a dim Dragon Ball in an empty frame. */
-.slot--open .slot__frame {
-  background: linear-gradient(180deg, rgb(201 192 230 / 0.08), rgb(201 192 230 / 0.03));
+/* An open slot is an unlit box where a Dragon Ball waits for its fighter. */
+.slot--open .fc-panel {
+  outline-color: var(--line);
+  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
 }
 
 .slot__orb {
+  position: absolute;
+  inset: 9% 0 0;
   width: 34%;
   aspect-ratio: 1;
-  border: 2px solid rgb(255 155 31 / 0.35);
+  margin: auto;
+  border: 2px solid var(--line-strong);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgb(255 227 163 / 0.18), rgb(255 155 31 / 0.06) 60%);
 }
 
 .slot__open {
-  margin: var(--space-2) 0 0 var(--space-2);
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 0.375rem 0.625rem;
   color: var(--ink-faint);
   font-size: var(--text-sm);
   font-weight: 600;
