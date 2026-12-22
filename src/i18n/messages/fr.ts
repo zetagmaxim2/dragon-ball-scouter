@@ -57,6 +57,37 @@ export const fr: Messages = {
     aboutNote: 'Texte de l’API Dragon Ball, en espagnol.',
     transformations: 'Transformations',
     noTransformations: 'L’API ne donne aucune transformation pour {name}.',
+    addToSquad: 'Ajouter à l’équipe',
+    inSquad: 'Dans votre équipe sous le nom «\u00a0{nickname}\u00a0».',
+    squadFull: 'Votre équipe est complète. Retirez un combattant pour faire de la place.',
+    seeSquad: 'Voir votre équipe',
+  },
+  form: {
+    title: 'Ajouter {name} à votre équipe',
+    nickname: 'Surnom',
+    nicknameHint: 'De {min} à {max} caractères\u00a0: lettres, chiffres, espaces, traits d’union ou apostrophes.',
+    power: 'Niveau de puissance',
+    powerHint: 'Un nombre, avec ou sans mot\u00a0: 9000, 3,5 milliards.',
+    powerHintMax: 'Jusqu’à {max}. Un nombre, avec ou sans mot\u00a0: 9000, 3,5 milliards.',
+    useReading: 'Utiliser la lecture du scouter ({reading})',
+    submit: 'Ajouter à l’équipe',
+    cancel: 'Annuler',
+    errors: {
+      nickname: {
+        required: 'Saisissez un surnom.',
+        too_short: 'Utilisez au moins {min} caractères.',
+        too_long: 'Utilisez au plus {max} caractères.',
+        characters:
+          'Utilisez seulement des lettres, des chiffres, des espaces, des traits d’union et des apostrophes, en commençant par une lettre ou un chiffre.',
+        taken: '«\u00a0{nickname}\u00a0» est déjà dans votre équipe. Choisissez un autre surnom.',
+      },
+      power: {
+        required: 'Saisissez un niveau de puissance.',
+        unreadable: 'Écrivez le niveau de puissance en chiffres, comme 9000 ou 3,5 milliards.',
+        too_low: 'Le niveau de puissance doit être d’au moins 1.',
+        above_max: '{name} ne peut pas dépasser {max}.',
+      },
+    },
   },
   errors: {
     network: 'Vérifiez votre connexion Internet, puis réessayez.',

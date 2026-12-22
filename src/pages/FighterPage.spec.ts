@@ -4,6 +4,8 @@ import { api, ApiError } from '@/api'
 import { toFighterDetail } from '@/api/normalize'
 import type { FighterDetail } from '@/domain/fighter'
 import { setLocale } from '@/i18n'
+import { useSquadStore } from '@/stores/squad'
+import { fixtureMember } from '@/test/fighters'
 import goku from '@/test/fixtures/character-1.json'
 import { mountWithApp, plainSpaces } from '@/test/mountWithApp'
 import FighterPage from './FighterPage.vue'
@@ -87,5 +89,80 @@ describe('fighter page', () => {
     await wrapper.get('[role="alert"] button').trigger('click')
     await flushPromises()
     expect(wrapper.get('h1').text()).toBe('Goku')
+  })
+})
+
+describe('adding the fighter to the squad', () => {
+  type Wrapper = Awaited<ReturnType<typeof mountFighter>>
+
+  /** The input a <label> points to. */
+  function input(wrapper: Wrapper, label: string) {
+    const id = wrapper.findAll('label').find((element) => element.text() === label)?.attributes('for')
+    return wrapper.get(`[id="${id}"]`)
+  }
+
+  /** The error read out with a field: the first element its aria-describedby names. */
+  function errorFor(wrapper: Wrapper, field: ReturnType<typeof input>) {
+    const [errorId] = field.attributes('aria-describedby')!.split(' ')
+    return wrapper.get(`[id="${errorId}"]`).text()
+  }
+
+  async function openForm() {
+    vi.mocked(api.getFighter).mockResolvedValue(gokuDetail)
+    const wrapper = await mountFighter()
+    await wrapper.get('.detail__squad button').trigger('click')
+    expect(wrapper.get('dialog').attributes('open')).toBeDefined()
+    return wrapper
+  }
+
+  it('explains each mistake on submit and moves focus to the first field to fix', async () => {
+    const wrapper = await openForm()
+    await wrapper.get('dialog form').trigger('submit')
+    await flushPromises()
+
+    const nickname = input(wrapper, 'Nickname')
+    expect(nickname.attributes('aria-invalid')).toBe('true')
+    expect(errorFor(wrapper, nickname)).toBe('Enter a nickname.')
+    expect(errorFor(wrapper, input(wrapper, 'Power level'))).toBe('Enter a power level.')
+    expect(document.activeElement).toBe(nickname.element)
+  })
+
+  it('refuses a power level above the fighter’s max ki', async () => {
+    const wrapper = await openForm()
+    await input(wrapper, 'Nickname').setValue('Kakarot')
+    await input(wrapper, 'Power level').setValue('100 septillion')
+    await wrapper.get('dialog form').trigger('submit')
+    await flushPromises()
+
+    const power = input(wrapper, 'Power level')
+    expect(errorFor(wrapper, power)).toBe('Goku can’t go above 90 septillion.')
+    expect(document.activeElement).toBe(power.element)
+    expect(useSquadStore().members).toEqual([])
+  })
+
+  it('adds the fighter with the scouter reading, then confirms where the button was', async () => {
+    const wrapper = await openForm()
+    await input(wrapper, 'Nickname').setValue('  Kakarot ')
+    await wrapper.get('.recruit__reading').trigger('click')
+    expect((input(wrapper, 'Power level').element as HTMLInputElement).value).toBe('60,000,000')
+
+    await wrapper.get('dialog form').trigger('submit')
+    await flushPromises()
+
+    expect(useSquadStore().members).toMatchObject([{ fighterId: 1, nickname: 'Kakarot', power: { value: 6e7 } }])
+    const status = wrapper.get('.detail__squad-note')
+    expect(status.text()).toContain('In your squad as “Kakarot”.')
+    expect(document.activeElement).toBe(status.element)
+  })
+
+  it('says when the squad is full instead of offering the form', async () => {
+    vi.mocked(api.getFighter).mockResolvedValue(gokuDetail)
+    const wrapper = await mountFighter()
+    const squad = useSquadStore()
+    for (const name of ['Vegeta', 'Piccolo', 'Bulma', 'Freezer', 'Zarbon', 'Gohan']) squad.add(fixtureMember(name))
+    await flushPromises()
+
+    expect(wrapper.find('.detail__squad button').exists()).toBe(false)
+    expect(wrapper.get('.detail__squad-note').text()).toContain('Your squad is full.')
   })
 })

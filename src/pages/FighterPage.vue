@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, useId, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ApiError, type ApiErrorCode } from '@/api'
+import AddToSquadDialog from '@/components/AddToSquadDialog.vue'
 import { usePageTitle } from '@/composables/usePageTitle'
 import type { FighterDetail } from '@/domain/fighter'
 import { formatPower, type Power } from '@/domain/power'
@@ -9,13 +10,17 @@ import { raceAura, raceName } from '@/domain/race'
 import { translateTerm } from '@/domain/vocabulary'
 import { useLocale } from '@/i18n'
 import { useFighterDetailsStore } from '@/stores/fighterDetails'
+import { useSquadStore } from '@/stores/squad'
 
 const props = defineProps<{ id: number }>()
 
 const { t } = useI18n()
 const locale = useLocale()
 const details = useFighterDetailsStore()
+const squad = useSquadStore()
 const formsTitleId = useId()
+const recruitDialog = useTemplateRef<InstanceType<typeof AddToSquadDialog>>('recruitDialog')
+const squadStatus = useTemplateRef<HTMLElement>('squadStatus')
 
 const fighter = shallowRef<FighterDetail | null>(null)
 const status = ref<'loading' | 'ready' | 'error'>('loading')
@@ -49,6 +54,14 @@ const heading = computed(() => {
 usePageTitle(() => heading.value)
 
 const reading = (power: Power | null) => (power ? formatPower(power, locale.value) : t('card.unknownKi'))
+
+const member = computed(() => squad.memberFor(props.id))
+
+/** The add button is replaced by "In your squad as …": focus that message, which also confirms. */
+async function onAdded() {
+  await nextTick()
+  squadStatus.value?.focus()
+}
 </script>
 
 <template>
@@ -102,6 +115,21 @@ const reading = (power: Power | null) => (power ? formatPower(power, locale.valu
               </div>
             </dl>
           </section>
+
+          <div class="detail__squad">
+            <p v-if="member" ref="squadStatus" class="detail__squad-note" tabindex="-1">
+              {{ t('fighter.inSquad', { nickname: member.nickname }) }}
+              <RouterLink to="/squad">{{ t('fighter.seeSquad') }}</RouterLink>
+            </p>
+            <p v-else-if="squad.isFull" class="detail__squad-note">
+              {{ t('fighter.squadFull') }}
+              <RouterLink to="/squad">{{ t('fighter.seeSquad') }}</RouterLink>
+            </p>
+            <template v-else>
+              <button class="btn" type="button" @click="recruitDialog?.open()">{{ t('fighter.addToSquad') }}</button>
+              <AddToSquadDialog ref="recruitDialog" :fighter @added="onAdded" />
+            </template>
+          </div>
 
           <section v-if="fighter.description" class="detail__about">
             <h2>{{ t('fighter.about') }}</h2>
@@ -321,6 +349,21 @@ const reading = (power: Power | null) => (power ? formatPower(power, locale.valu
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
   text-shadow: 0 0 18px rgb(94 242 160 / 0.35);
+}
+
+.detail__squad {
+  margin-top: var(--space-5);
+}
+
+.detail__squad-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.detail__squad-note a {
+  margin-left: var(--space-1);
+  color: var(--orange-bright);
 }
 
 .detail__about {
