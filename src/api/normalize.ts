@@ -53,13 +53,7 @@ function toPlanet(raw: unknown): Planet | null {
   const planetId = id(raw.id)
   const name = text(raw.name)
   if (planetId === null || !name) return null
-  return {
-    id: planetId,
-    name,
-    isDestroyed: raw.isDestroyed === true,
-    description: text(raw.description),
-    image: safeImageUrl(raw.image),
-  }
+  return { id: planetId, name, isDestroyed: raw.isDestroyed === true }
 }
 
 export function toFighterDetail(raw: unknown): FighterDetail | null {

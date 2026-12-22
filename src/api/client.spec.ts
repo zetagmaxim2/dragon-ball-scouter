@@ -2,9 +2,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import characters from '@/test/fixtures/characters.json'
 import goku from '@/test/fixtures/character-1.json'
-import { ApiError, createApiClient } from './client'
+import { createApiClient } from './client'
 import { safeImageUrl, toFighter } from './normalize'
-import type { ApiCharacter } from './types'
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -108,15 +107,6 @@ describe('errors', () => {
     await expect(api.getFighter(1)).rejects.toMatchObject({ code: 'timeout' })
   })
 
-  it('passes on an abort from the caller instead of calling it an API error', async () => {
-    const controller = new AbortController()
-    const request = createApiClient({ fetch: hangingFetch }).getFighter(1, controller.signal)
-    controller.abort()
-    const error = await request.catch((e: unknown) => e)
-    expect(error).not.toBeInstanceOf(ApiError)
-    expect((error as Error).name).toBe('AbortError')
-  })
-
   it('reports a response that is not JSON', async () => {
     const api = createApiClient({ fetch: fakeFetch({ '/characters/1': () => new Response('<html>oops</html>') }) })
     await expect(api.getFighter(1)).rejects.toMatchObject({ code: 'invalid_response' })
@@ -124,7 +114,7 @@ describe('errors', () => {
 })
 
 describe('normalizing API data', () => {
-  const base: ApiCharacter = { ...characters.items[0]!, deletedAt: null }
+  const base = characters.items[0]!
 
   it('drops items without a usable id or name', () => {
     expect(toFighter({ ...base, id: 'x' })).toBeNull()

@@ -3,7 +3,7 @@
 import type { Fighter, FighterDetail } from '@/domain/fighter'
 import { listItems, toFighter, toFighterDetail, totalPages } from './normalize'
 
-export const API_BASE_URL = 'https://dragonball-api.com/api'
+const API_BASE_URL = 'https://dragonball-api.com/api'
 
 export type ApiErrorCode = 'not_found' | 'network' | 'timeout' | 'http' | 'invalid_response'
 
@@ -19,7 +19,6 @@ export class ApiError extends Error {
 }
 
 export interface ApiClientOptions {
-  baseUrl?: string
   /** Injected in tests. */
   fetch?: typeof fetch
   timeoutMs?: number
@@ -29,32 +28,25 @@ export interface ApiClientOptions {
 const PAGE_SIZE = 100
 
 export function createApiClient(options: ApiClientOptions = {}) {
-  const baseUrl = options.baseUrl ?? API_BASE_URL
   const timeoutMs = options.timeoutMs ?? 10_000
   const doFetch = options.fetch ?? ((input, init) => fetch(input, init))
 
-  async function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
-    // Our own controller so a slow API can't leave the page spinning forever. If the caller
-    // aborts (the user left the page), that abort is passed on and rethrown as is.
+  async function getJson(path: string): Promise<unknown> {
+    // Gives up when the API takes too long to answer, instead of leaving the page spinning.
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(new ApiError('timeout', `No answer after ${timeoutMs} ms.`)), timeoutMs)
-    const onCallerAbort = () => controller.abort(signal?.reason)
-    signal?.addEventListener('abort', onCallerAbort, { once: true })
-    if (signal?.aborted) onCallerAbort()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
 
     let response: Response
     try {
-      response = await doFetch(`${baseUrl}${path}`, {
+      response = await doFetch(`${API_BASE_URL}${path}`, {
         headers: { Accept: 'application/json' },
         signal: controller.signal,
       })
-    } catch (error) {
-      if (controller.signal.reason instanceof ApiError) throw controller.signal.reason
-      if (signal?.aborted) throw error
+    } catch {
+      if (controller.signal.aborted) throw new ApiError('timeout', `No answer after ${timeoutMs} ms.`)
       throw new ApiError('network', 'Could not reach the Dragon Ball API.')
     } finally {
       clearTimeout(timer)
-      signal?.removeEventListener('abort', onCallerAbort)
     }
 
     let body: unknown
@@ -77,11 +69,11 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
   return {
     /** Every fighter. Fetches the remaining pages in parallel if the roster ever outgrows one page. */
-    async listFighters(signal?: AbortSignal): Promise<Fighter[]> {
-      const first = await getJson(`/characters?page=1&limit=${PAGE_SIZE}`, signal)
+    async listFighters(): Promise<Fighter[]> {
+      const first = await getJson(`/characters?page=1&limit=${PAGE_SIZE}`)
       const pages = totalPages(first)
       const rest = await Promise.all(
-        Array.from({ length: pages - 1 }, (_, i) => getJson(`/characters?page=${i + 2}&limit=${PAGE_SIZE}`, signal)),
+        Array.from({ length: pages - 1 }, (_, i) => getJson(`/characters?page=${i + 2}&limit=${PAGE_SIZE}`)),
       )
       const fighters = [first, ...rest]
         .flatMap(listItems)
@@ -91,12 +83,10 @@ export function createApiClient(options: ApiClientOptions = {}) {
       return fighters
     },
 
-    async getFighter(id: number, signal?: AbortSignal): Promise<FighterDetail> {
-      const detail = toFighterDetail(await getJson(`/characters/${id}`, signal))
+    async getFighter(id: number): Promise<FighterDetail> {
+      const detail = toFighterDetail(await getJson(`/characters/${id}`))
       if (!detail) throw new ApiError('invalid_response', `Fighter ${id} came back in an unexpected shape.`)
       return detail
     },
   }
 }
-
-export type ApiClient = ReturnType<typeof createApiClient>

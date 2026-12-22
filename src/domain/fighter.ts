@@ -1,5 +1,5 @@
 // The app's own fighter types: clean, typed, with power levels already parsed.
-// The raw API shapes live in src/api/types.ts and never leave src/api.
+// src/api/normalize.ts makes them from the API's answers, which never leave src/api.
 import type { Power } from './power'
 
 export interface Fighter {
@@ -29,8 +29,6 @@ export interface Planet {
   /** Spanish name, as the API gives it ("Tierra"). */
   name: string
   isDestroyed: boolean
-  description: string
-  image: string
 }
 
 export interface FighterDetail extends Fighter {

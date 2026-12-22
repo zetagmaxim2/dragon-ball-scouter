@@ -34,7 +34,7 @@
   --stretch-heading: 80%;
   --stretch-text: 95%;
 
-  /* Type scale (classic 12-14-16-18-21-24-36-48-60-72) */
+  /* Type scale (classic 12-14-16-18-21-24-36-48-60) */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
@@ -44,7 +44,6 @@
   --text-3xl: 2.25rem;
   --text-4xl: 3rem;
   --text-5xl: 3.75rem;
-  --text-6xl: 4.5rem;
 
   /* Spacing on a 4px grid */
   --space-1: 0.25rem;

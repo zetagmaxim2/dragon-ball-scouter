@@ -48,8 +48,7 @@ main {
 }
 
 h1,
-h2,
-h3 {
+h2 {
   margin: 0;
   font-weight: 750;
   font-stretch: var(--stretch-heading);
@@ -78,9 +77,7 @@ img {
 }
 
 button,
-input,
-select,
-textarea {
+input {
   font: inherit;
   color: inherit;
 }
@@ -182,11 +179,6 @@ textarea {
   --btn-bg-hover: var(--line);
   --btn-ink: var(--ink);
   --btn-frame: var(--line-strong);
-}
-
-.btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
 }
 
 @media (prefers-reduced-motion: reduce) {
