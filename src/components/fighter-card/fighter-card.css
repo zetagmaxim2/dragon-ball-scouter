@@ -51,24 +51,25 @@
   transition: opacity 160ms ease-out;
 }
 
-/* The cutout. The API's images are figures on a transparent background, in many proportions: a box
-   taller than the card, filled from the top, shows most of them from head to thighs. The stage
-   clips them at the sides and just above the bottom edge (the reading's strip covers the rest), but
-   not at the top. */
+/* The cutout. framing.ts gives each picture's height and where its face is. The face goes on the
+   same line of every card, near the top, so hair, hats and raised arms rise above the frame. The
+   stage clips the rest at the sides and just above the bottom edge (the reading's strip covers it). */
 .fc-stage {
   position: absolute;
   inset: 0;
-  clip-path: inset(-10% 0 0.5rem);
+  overflow-x: clip; /* rounds to whole pixels, as the panel does; a clip-path at the sides doesn't */
+  clip-path: inset(-10% -1px 0.5rem);
 }
 
 .fc-portrait {
-  display: block;
-  width: 100%;
+  position: absolute;
+  top: var(--fc-face-line, 20%);
+  left: 50%;
+  width: auto;
   max-width: none;
-  height: 150%;
-  object-fit: cover;
-  object-position: 50% 0;
-  transform-origin: 50% 45%;
+  height: calc(var(--fc-height) * var(--fc-scale, 1) * 1%);
+  translate: calc(var(--fc-face-x) * -1%) calc(var(--fc-face-y) * -1%);
+  transform-origin: calc(var(--fc-face-x) * 1%) calc(var(--fc-face-y) * 1%);
   transition: transform 200ms ease-out;
 }
 

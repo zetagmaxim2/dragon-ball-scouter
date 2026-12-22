@@ -52,6 +52,23 @@ test('a search is in the URL: it can be shared, and Back returns to it', async (
   await expect(page.locator('a.fc')).toHaveCount(3)
 })
 
+// The API's portraits share no framing: without this, some cards show a sword or a hand, not a face.
+test('every face is on the same line of its card', async ({ page }) => {
+  await page.goto('/')
+  const cards = page.locator('a.fc')
+  await expect(cards).toHaveCount(58)
+
+  const faceLines = await cards.evaluateAll((all) =>
+    all.map((card) => {
+      const picture = card.querySelector('img')!
+      const box = picture.getBoundingClientRect()
+      const face = box.top + (box.height * parseFloat(picture.style.getPropertyValue('--fc-face-y'))) / 100
+      return Math.round(((face - card.getBoundingClientRect().top) / card.clientHeight) * 100)
+    }),
+  )
+  expect(new Set(faceLines)).toEqual(new Set([20])) // % from the top
+})
+
 test('an unknown fighter gets a clear message', async ({ page }) => {
   await page.goto('/fighters/9999')
   await expect(page.getByRole('heading', { level: 1, name: 'Fighter not found' })).toBeVisible()

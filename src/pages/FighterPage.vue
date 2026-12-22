@@ -3,6 +3,7 @@ import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } fro
 import { useI18n } from 'vue-i18n'
 import { ApiError, type ApiErrorCode } from '@/api'
 import AddToSquadDialog from '@/components/AddToSquadDialog.vue'
+import { portraitFraming } from '@/components/fighter-card/framing'
 import { usePageTitle } from '@/composables/usePageTitle'
 import type { FighterDetail } from '@/domain/fighter'
 import { formatPower, type Power } from '@/domain/power'
@@ -79,6 +80,7 @@ async function onAdded() {
           <img
             v-if="fighter?.image"
             class="fc-portrait"
+            :style="portraitFraming(fighter.id)"
             :src="fighter.image"
             alt=""
             width="500"
@@ -225,8 +227,11 @@ async function onAdded() {
   margin-top: var(--space-2);
 }
 
-/* The height is fixed, not set by the image, so the page doesn't jump when the image arrives. */
+/* The height is fixed, not set by the image, so the page doesn't jump when the image arrives. With
+   no text over the picture, there's room for a slightly larger figure than on the card. */
 .detail__portrait {
+  --fc-face-line: 22%;
+  --fc-scale: 1.1;
   aspect-ratio: auto;
   height: min(54vh, 27rem);
 }
@@ -242,11 +247,7 @@ async function onAdded() {
 }
 
 .detail__portrait .fc-stage {
-  clip-path: inset(-10% 0 0);
-}
-
-.detail__portrait .fc-portrait {
-  height: 135%;
+  clip-path: inset(-10% -1px 0);
 }
 
 @media (min-width: 48rem) {
@@ -487,6 +488,17 @@ async function onAdded() {
   margin: var(--space-4) 0 0;
   padding: 0;
   list-style: none;
+}
+
+/* These pictures aren't measured: taller than the box and filled from the top, to keep the head and
+   chest in view. */
+.form .fc-portrait {
+  inset: 0;
+  width: 100%;
+  height: 150%;
+  object-fit: cover;
+  object-position: 50% 0;
+  translate: none;
 }
 
 .form__step {

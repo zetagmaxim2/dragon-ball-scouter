@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { portraitFraming } from '@/components/fighter-card/framing'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { formatPower } from '@/domain/power'
 import { raceAura, raceName } from '@/domain/race'
@@ -52,7 +53,16 @@ function remove(member: SquadMember) {
         <div class="fc">
           <span class="fc-panel"></span>
           <span class="fc-stage">
-            <img v-if="member.image" class="fc-portrait" :src="member.image" alt="" width="400" height="500" decoding="async" />
+            <img
+              v-if="member.image"
+              class="fc-portrait"
+              :style="portraitFraming(member.fighterId)"
+              :src="member.image"
+              alt=""
+              width="400"
+              height="500"
+              decoding="async"
+            />
           </span>
           <div class="fc-info">
             <p class="fc-name slot__nickname">{{ member.nickname }}</p>

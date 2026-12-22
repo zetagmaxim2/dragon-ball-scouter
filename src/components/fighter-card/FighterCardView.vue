@@ -8,6 +8,7 @@ import type { Fighter } from '@/domain/fighter'
 import type { Locale } from '@/domain/locale'
 import { formatPower } from '@/domain/power'
 import { raceAura, raceName } from '@/domain/race'
+import { portraitFraming } from './framing'
 
 export interface FighterCardLabels {
   ki: string
@@ -48,6 +49,7 @@ const reading = computed(() =>
       <img
         v-if="fighter.image"
         class="fc-portrait"
+        :style="portraitFraming(fighter.id)"
         :src="fighter.image"
         alt=""
         :loading="priority ? 'eager' : 'lazy'"

@@ -46,6 +46,7 @@ describe('squad page', () => {
     expect(slots[0]!.text()).toContain('Kakarot')
     expect(slots[0]!.text()).toContain('3 billion')
     expect(slots[0]!.get('a').attributes('href')).toBe('/fighters/1')
+    expect(slots[0]!.get('img').attributes('style')).toContain('--fc-face-y') // framed as in the list
     expect(wrapper.findAll('.slot--open')).toHaveLength(4)
     expect(wrapper.get('.squad__count').text()).toBe('2 of 6 fighters')
   })
