@@ -1,7 +1,10 @@
-import { vi } from 'vitest'
+import { beforeEach, vi } from 'vitest'
 
 // Some test files run in plain Node, where there is no window at all.
 if (typeof window !== 'undefined') {
+  // The squad is saved in localStorage: every test starts with none.
+  beforeEach(() => localStorage.clear())
+
   // jsdom has no layout, so it doesn't implement scrolling. The router scrolls on navigation.
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
 

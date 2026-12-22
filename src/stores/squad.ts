@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { cleanNickname, isNicknameTaken, joinBlocker, SQUAD_SIZE, type SquadMember } from '@/domain/squad'
+import { loadSquad, saveSquad } from './squadStorage'
 
 export const useSquadStore = defineStore('squad', () => {
-  const members = ref<SquadMember[]>([])
+  const members = ref<SquadMember[]>(loadSquad())
 
   const isFull = computed(() => members.value.length >= SQUAD_SIZE)
 
@@ -18,11 +19,13 @@ export const useSquadStore = defineStore('squad', () => {
       return false
     }
     members.value.push({ ...member, nickname })
+    saveSquad(members.value)
     return true
   }
 
   function remove(fighterId: number) {
     members.value = members.value.filter((member) => member.fighterId !== fighterId)
+    saveSquad(members.value)
   }
 
   return { members, isFull, memberFor, add, remove }
