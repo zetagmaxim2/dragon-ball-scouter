@@ -1,0 +1,217 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--sky-900);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--text-md);
+  font-stretch: var(--stretch-text);
+  line-height: 1.55;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The dusk sky and its stars. Fixed layers, so scrolling doesn't repaint them. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 120%, rgb(255 128 64 / 0.26), transparent 70%),
+    radial-gradient(ellipse 70% 45% at 85% -10%, rgb(130 96 255 / 0.3), transparent 70%),
+    linear-gradient(180deg, var(--sky-950) 0%, var(--sky-900) 40%, var(--sky-700) 100%);
+}
+
+body::after {
+  background-image:
+    radial-gradient(circle at 24px 36px, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 130px 88px, #fff 0 0.8px, transparent 1.3px),
+    radial-gradient(circle at 212px 170px, #ffe9c4 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 64px 220px, #fff 0 0.8px, transparent 1.3px),
+    radial-gradient(circle at 268px 44px, #d9d2ff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 310px 258px, #fff 0 1.2px, transparent 1.8px);
+  background-size: 340px 300px;
+  opacity: 0.55;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 80%);
+}
+
+#app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 800;
+  font-stretch: var(--stretch-heading);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0 0 1em;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Focus: the scouter locks on. */
+:focus-visible {
+  outline: 3px solid var(--scouter);
+  outline-offset: 3px;
+}
+
+/* Headings and <main> receive focus from code after navigation; they are not controls. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 100;
+  left: var(--space-4);
+  top: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  font-weight: 700;
+  color: var(--sky-950);
+  background: var(--orange);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.page {
+  width: min(100% - 2 * var(--space-4), 76rem);
+  margin-inline: auto;
+}
+
+.display {
+  font-size: clamp(var(--text-3xl), 1.4rem + 4.4vw, var(--text-6xl));
+  font-weight: 850;
+  font-stretch: var(--stretch-display);
+  line-height: 0.95;
+  text-shadow: 0 0 28px rgb(130 96 255 / 0.5);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Buttons are slanted panels. The slant is drawn by ::before so the focus ring stays visible. */
+.btn {
+  --btn-bg: var(--orange);
+  --btn-bg-hover: var(--orange-bright);
+  --btn-ink: var(--sky-950);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-5);
+  border: 0;
+  background: none;
+  color: var(--btn-ink);
+  font-weight: 700;
+  font-stretch: 85%;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-bg);
+  transform: skewX(-12deg);
+  transition: background-color 120ms ease-out;
+}
+
+.btn:hover::before {
+  background: var(--btn-bg-hover);
+}
+
+.btn--quiet {
+  --btn-bg: rgb(201 192 230 / 0.1);
+  --btn-bg-hover: rgb(201 192 230 / 0.2);
+  --btn-ink: var(--ink);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (forced-colors: active) {
+  .btn {
+    border: 1px solid ButtonText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

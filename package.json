@@ -18,8 +18,10 @@
     "check": "npm run lint && npm run type-check && npm test && npm run build"
   },
   "dependencies": {
+    "@fontsource-variable/saira": "^5.3.1",
     "vue": "^3.5.48",
-    "vue-i18n": "^11.5.3"
+    "vue-i18n": "^11.5.3",
+    "vue-router": "^5.7.6"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
