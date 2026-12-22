@@ -3,7 +3,7 @@ import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } fro
 import { useI18n } from 'vue-i18n'
 import { ApiError, type ApiErrorCode } from '@/api'
 import AddToSquadDialog from '@/components/AddToSquadDialog.vue'
-import { portraitFraming } from '@/components/fighter-card/framing'
+import { portraitFraming, transformationFraming } from '@/components/fighter-card/framing'
 import { usePageTitle } from '@/composables/usePageTitle'
 import type { FighterDetail } from '@/domain/fighter'
 import { formatPower, type Power } from '@/domain/power'
@@ -174,6 +174,7 @@ async function onAdded() {
             <img
               v-if="form.image"
               class="fc-portrait"
+              :style="transformationFraming(form.id)"
               :src="form.image"
               alt=""
               width="400"
@@ -490,12 +491,20 @@ async function onAdded() {
   list-style: none;
 }
 
-/* These pictures aren't measured: taller than the box and filled from the top, to keep the head and
-   chest in view. */
+/* Transformations fill their box instead of rising above it: some of these pictures have a solid
+   background. Taller than the box and filled from the top, to keep the head and chest in view. */
+.form .fc-panel {
+  inset: 0;
+}
+
+.form .fc-stage {
+  clip-path: inset(0 0 0.5rem);
+}
+
 .form .fc-portrait {
   inset: 0;
   width: 100%;
-  height: 150%;
+  height: 120%;
   object-fit: cover;
   object-position: 50% 0;
   translate: none;
@@ -503,7 +512,7 @@ async function onAdded() {
 
 .form__step {
   position: absolute;
-  top: 9%;
+  top: 0;
   left: 0;
   display: grid;
   place-items: center;

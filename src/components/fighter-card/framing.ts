@@ -74,3 +74,11 @@ export function portraitFraming(fighterId: number) {
   const [height, faceX, faceY] = FRAMINGS[fighterId] ?? STANDING
   return { '--fc-height': height, '--fc-face-x': faceX, '--fc-face-y': faceY }
 }
+
+/** Celula's last transformation is drawn much smaller than all the others. */
+const SUPER_PERFECT_FORM = 21
+
+/** Transformations fill their box from the top (see FighterPage.vue). Only the small one needs more. */
+export function transformationFraming(transformationId: number) {
+  return transformationId === SUPER_PERFECT_FORM ? { scale: 1.5, transformOrigin: '50% 46%' } : undefined
+}
