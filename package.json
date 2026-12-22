@@ -15,7 +15,8 @@
     "type-check": "vue-tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run lint && npm run type-check && npm test && npm run build"
+    "check": "npm run lint && npm run type-check && npm test && npm run build",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/saira": "^5.3.1",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.66.0",
     "@types/node": "^22.20.8",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",
