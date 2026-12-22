@@ -178,6 +178,12 @@ function remove(member: SquadMember) {
   }
 }
 
+/* After a long name, the race goes to the next line. */
+.slot .fc-race {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
 .slot__race {
   color: var(--ink-soft);
 }
