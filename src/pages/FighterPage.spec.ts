@@ -59,7 +59,7 @@ describe('fighter page', () => {
       'Goku SSJB',
       'Goku Ultra Instinc',
     ])
-    expect(forms[0]!.get('.form__ki').text()).toBe('3 billion')
+    expect(forms[0]!.get('.form__ki').text()).toBe('Ki 3 billion')
   })
 
   it('writes the reading in French with the long scale', async () => {

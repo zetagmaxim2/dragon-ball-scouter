@@ -65,15 +65,27 @@ async function onAdded() {
 </script>
 
 <template>
-  <article class="detail page" :style="fighter ? { '--aura': raceAura(fighter.race) } : undefined">
+  <article class="detail page" :style="fighter ? { '--fc-race-aura': raceAura(fighter.race) } : undefined">
     <RouterLink class="detail__back" to="/">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
       {{ t('fighter.back') }}
     </RouterLink>
 
     <div class="detail__layout" :class="{ 'detail__layout--ready': status === 'ready' }">
-      <div class="detail__portrait">
-        <img v-if="fighter?.image" :src="fighter.image" alt="" width="500" height="1125" fetchpriority="high" />
+      <!-- The same box as the fighter's card (fighter-card.css), at full height. -->
+      <div class="fc detail__portrait">
+        <span class="fc-panel"></span>
+        <span class="fc-stage">
+          <img
+            v-if="fighter?.image"
+            class="fc-portrait"
+            :src="fighter.image"
+            alt=""
+            width="500"
+            height="1125"
+            fetchpriority="high"
+          />
+        </span>
       </div>
 
       <div class="detail__info">
@@ -83,7 +95,7 @@ async function onAdded() {
           <dl class="detail__facts">
             <div>
               <dt>{{ t('fighter.race') }}</dt>
-              <dd><span class="detail__aura-dot" aria-hidden="true"></span>{{ raceName(fighter.race, locale) }}</dd>
+              <dd><span class="detail__swatch" aria-hidden="true"></span>{{ raceName(fighter.race, locale) }}</dd>
             </div>
             <div v-if="fighter.gender">
               <dt>{{ t('fighter.gender') }}</dt>
@@ -154,13 +166,25 @@ async function onAdded() {
       <h2 :id="formsTitleId">{{ t('fighter.transformations') }}</h2>
       <!-- An ordered list: the API gives the forms from weakest to strongest. -->
       <ol v-if="fighter.transformations.length" class="forms__list" role="list">
-        <li v-for="(form, index) in fighter.transformations" :key="form.id" class="form">
-          <span class="form__step" aria-hidden="true">{{ index + 1 }}</span>
-          <span class="form__frame">
-            <img v-if="form.image" :src="form.image" alt="" width="400" height="500" loading="lazy" decoding="async" />
+        <li v-for="(form, index) in fighter.transformations" :key="form.id" class="fc form">
+          <span class="fc-panel"></span>
+          <span class="fc-stage">
+            <img
+              v-if="form.image"
+              class="fc-portrait"
+              :src="form.image"
+              alt=""
+              width="400"
+              height="500"
+              loading="lazy"
+              decoding="async"
+            />
           </span>
-          <span class="form__name">{{ form.name }}</span>
-          <span class="form__ki">{{ reading(form.ki) }}</span>
+          <span class="form__step" aria-hidden="true">{{ index + 1 }}</span>
+          <span class="fc-info">
+            <span class="fc-name form__name">{{ form.name }}</span>
+            <span class="fc-reading form__ki"><span class="fc-reading-label">{{ t('card.ki') }}</span> {{ reading(form.ki) }}</span>
+          </span>
         </li>
       </ol>
       <p v-else class="forms__none">{{ t('fighter.noTransformations', { name: fighter.name }) }}</p>
@@ -170,7 +194,6 @@ async function onAdded() {
 
 <style scoped>
 .detail {
-  --aura: var(--ink-faint);
   padding-top: var(--space-4);
 }
 
@@ -199,38 +222,42 @@ async function onAdded() {
 .detail__layout {
   display: grid;
   gap: var(--space-5);
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* The height is fixed, not set by the image, so the page doesn't jump when the image arrives. */
+.detail__portrait {
+  aspect-ratio: auto;
+  height: min(54vh, 27rem);
+}
+
+.detail__portrait .fc-panel {
+  top: 7%;
+}
+
+/* The box is unlit until its fighter arrives. */
+.detail__layout:not(.detail__layout--ready) .fc-panel {
+  outline-color: var(--line);
+  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
+}
+
+.detail__portrait .fc-stage {
+  clip-path: inset(-10% 0 0);
+}
+
+.detail__portrait .fc-portrait {
+  height: 135%;
 }
 
 @media (min-width: 48rem) {
   .detail__layout {
-    grid-template-columns: minmax(15rem, 2fr) 3fr;
+    grid-template-columns: minmax(16rem, 2fr) 3fr;
     align-items: start;
     gap: var(--space-7);
   }
-}
 
-/* Full-body portrait standing in its aura. Its height is fixed, not set by the image, so the
-   page doesn't jump when the image arrives. */
-.detail__portrait {
-  position: relative;
-  display: grid;
-  place-items: end center;
-  height: min(52vh, 26rem);
-  overflow: hidden;
-  background: radial-gradient(60% 45% at 50% 42%, color-mix(in srgb, var(--aura) 45%, transparent), transparent 70%);
-}
-
-.detail__portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-}
-
-@media (min-width: 48rem) {
   .detail__portrait {
-    height: min(72vh, 44rem);
+    height: min(78vh, 42rem);
   }
 }
 
@@ -239,7 +266,7 @@ async function onAdded() {
   content: '';
   position: absolute;
   inset-inline: 0;
-  top: 0;
+  top: 7%;
   height: 3px;
   background: var(--scouter);
   box-shadow: 0 0 18px 4px rgb(94 242 160 / 0.6);
@@ -264,7 +291,6 @@ async function onAdded() {
   from {
     opacity: 0;
     transform: translateY(4px);
-    filter: blur(2px);
   }
 }
 
@@ -275,22 +301,42 @@ async function onAdded() {
 
 .detail__name--muted {
   color: var(--ink-faint);
-  text-shadow: none;
+}
+
+@media (min-width: 48rem) {
+  .detail__name {
+    margin-top: var(--space-6);
+  }
+}
+
+/* Facts and readings are cells of one board: a 1px gap between them, a 1px line around each. */
+.detail__facts,
+.reading__values {
+  display: grid;
+  gap: 1px;
+  margin: 0;
 }
 
 .detail__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-6);
-  margin: var(--space-4) 0 0;
+  grid-template-columns: 1fr 1fr;
+  margin-top: var(--space-5);
 }
 
-.detail__facts div {
-  display: grid;
-  gap: 0.125rem;
+@media (min-width: 64rem) {
+  .detail__facts {
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  }
 }
 
-.detail__facts dt {
+.detail__facts div,
+.reading__values div {
+  padding: var(--space-3) var(--space-4);
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.detail__facts dt,
+.reading__values dt {
   color: var(--ink-faint);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -298,64 +344,51 @@ async function onAdded() {
 
 .detail__facts dd {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   margin: 0;
-  font-weight: 600;
+  font-weight: 650;
 }
 
-.detail__aura-dot {
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-  background: var(--aura);
-  box-shadow: 0 0 10px var(--aura);
+.detail__swatch {
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--fc-race-aura);
 }
 
 .detail__tag {
   padding: 0 var(--space-2);
   border: 1px solid currentColor;
-  border-radius: 999px;
   color: var(--star-text);
   font-size: var(--text-xs);
   font-weight: 700;
 }
 
 .reading {
-  margin-top: var(--space-6);
-  padding: var(--space-4) var(--space-5);
-  border-left: 3px solid var(--scouter);
-  background: linear-gradient(90deg, rgb(94 242 160 / 0.1), rgb(94 242 160 / 0.02) 70%, transparent);
+  margin-top: var(--space-5);
 }
 
 .reading__title {
+  margin-bottom: var(--space-2);
   color: var(--scouter);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 600;
   font-stretch: var(--stretch-text);
 }
 
 .reading__values {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-7);
-  margin: var(--space-2) 0 0;
-}
-
-.reading__values dt {
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
 }
 
 .reading__values dd {
-  margin: 0;
+  margin: var(--space-1) 0 0;
   color: var(--scouter);
   font-size: var(--text-3xl);
   font-weight: 800;
-  font-stretch: var(--stretch-heading);
+  font-stretch: var(--stretch-display);
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
-  text-shadow: 0 0 18px rgb(94 242 160 / 0.35);
 }
 
 .detail__squad {
@@ -364,7 +397,10 @@ async function onAdded() {
 
 .detail__squad-note {
   margin: 0;
-  color: var(--ink-soft);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--orange);
+  background: var(--panel);
   font-weight: 600;
 }
 
@@ -396,8 +432,9 @@ async function onAdded() {
   max-width: 40rem;
   margin-top: var(--space-5);
   padding: var(--space-5);
-  border-left: 4px solid var(--star);
-  background: rgb(224 48 30 / 0.1);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--star);
+  background: var(--panel);
 }
 
 .detail__error p {
@@ -406,27 +443,23 @@ async function onAdded() {
 
 .detail__placeholder {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin-top: var(--space-5);
 }
 
 .detail__placeholder span {
-  height: 1.25rem;
-  background: rgb(201 192 230 / 0.1);
+  height: 4rem;
+  background: var(--panel-raised);
   animation: pulse 1.6s ease-in-out infinite;
 }
 
-.detail__placeholder span:nth-child(1) {
-  width: 60%;
-}
-
 .detail__placeholder span:nth-child(2) {
-  width: 80%;
-  height: 4.5rem;
+  height: 6rem;
 }
 
 .detail__placeholder span:nth-child(3) {
-  width: 70%;
+  width: 10rem;
+  height: 3rem;
 }
 
 @keyframes pulse {
@@ -441,65 +474,35 @@ async function onAdded() {
 
 .forms h2 {
   font-size: var(--text-3xl);
+  font-weight: 800;
   font-stretch: var(--stretch-display);
+  text-transform: uppercase;
 }
 
 .forms__list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 42vw), 1fr));
-  gap: var(--space-5) var(--space-3);
-  margin: var(--space-5) 0 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 42vw), 1fr));
+  gap: var(--space-5) var(--space-4);
+  margin: var(--space-4) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.form {
-  position: relative;
-  display: grid;
-  gap: 0.125rem;
-}
-
 .form__step {
   position: absolute;
-  z-index: 1;
-  top: var(--space-1);
-  left: var(--space-4);
-  font-size: var(--text-2xl);
-  font-weight: 850;
+  top: 9%;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--panel);
+  font-weight: 750;
   font-stretch: var(--stretch-display);
-  text-shadow: 0 2px 8px rgb(0 0 0 / 0.7);
-}
-
-.form__frame {
-  display: block;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
-  background:
-    radial-gradient(70% 55% at 50% 40%, color-mix(in srgb, var(--aura) 45%, transparent), transparent 72%),
-    rgb(27 21 71 / 0.85);
-}
-
-.form__frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 0;
 }
 
 .form__name {
-  margin-top: var(--space-2);
-  font-size: var(--text-lg);
-  font-weight: 800;
-  font-stretch: var(--stretch-heading);
-  line-height: 1.1;
-}
-
-.form__ki {
-  color: var(--scouter);
-  font-size: var(--text-sm);
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+  padding-bottom: var(--space-2);
 }
 
 .forms__none {
