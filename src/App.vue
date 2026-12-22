@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import AppFooter from '@/components/AppFooter.vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { useRouteFocus } from '@/composables/useRouteFocus'
 
@@ -22,5 +21,4 @@ function skipToContent() {
   <main id="main" ref="main" tabindex="-1">
     <RouterView />
   </main>
-  <AppFooter />
 </template>

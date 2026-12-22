@@ -6,6 +6,9 @@
 
 html {
   background: var(--ground);
+  /* Keeps the scrollbar's space on short pages, so a search with few results doesn't move the
+     page sideways. */
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -34,17 +37,8 @@ body::before {
     linear-gradient(180deg, #161d2c, var(--ground) 44rem);
 }
 
-#app {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* At least a screen tall: the footer starts below the fold, so it can't jump down when a page's
-   data arrives. */
 main {
-  flex: 1;
-  min-height: 100dvh;
+  padding-bottom: var(--space-8);
 }
 
 h1,

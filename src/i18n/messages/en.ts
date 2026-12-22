@@ -12,11 +12,6 @@ export const en = {
     squadCount: '{n} of {max} fighters',
     otherLanguage: 'Français',
   },
-  footer: {
-    credit: 'Fighter data and images come from the {api}.',
-    apiName: 'Dragon Ball API',
-    disclaimer: 'Unofficial fan app made for a coding exercise. Dragon Ball belongs to its creators.',
-  },
   roster: {
     pageTitle: 'Fighters',
     title: 'Choose your fighters',

@@ -125,7 +125,7 @@ mobile score depends on the computer that runs the test, so these are the times 
 - **Images are the main cost,** and the price of the character-select look. The API only has
   full-size portraits (Goku's is 304 KB), and they're the largest paint on the list, the fighter page
   and the widget. The list weighs 1.8 MB on mobile, even with only the first six loaded eagerly.
-- **JavaScript:** 69 KB gzipped for the app. The fighter and squad pages load on demand (3.5 KB and
+- **JavaScript:** 68 KB gzipped for the app. The fighter and squad pages load on demand (3.5 KB and
   1.2 KB). The widget is one 30 KB file, Vue included.
 
 ## Tests

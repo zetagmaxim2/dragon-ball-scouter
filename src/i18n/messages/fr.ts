@@ -13,11 +13,6 @@ export const fr: Messages = {
     squadCount: 'aucun combattant sur {max} | {n} combattant sur {max} | {n} combattants sur {max}',
     otherLanguage: 'English',
   },
-  footer: {
-    credit: 'Les données et les images des combattants proviennent de {api}.',
-    apiName: 'l’API Dragon Ball',
-    disclaimer: 'Application de fan non officielle, créée pour un exercice de programmation. Dragon Ball appartient à ses créateurs.',
-  },
   roster: {
     pageTitle: 'Combattants',
     title: 'Choisissez vos combattants',
