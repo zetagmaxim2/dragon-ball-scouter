@@ -57,6 +57,18 @@
         margin: 1.5rem 0;
       }
 
+      /* A host page's own look, passed to the cards through custom properties. */
+      .light-theme fighter-card {
+        --fighter-card-width: 11rem;
+        --fighter-card-font: Georgia, serif;
+        --fighter-card-surface: #ffffff;
+        --fighter-card-plate: #ffffff;
+        --fighter-card-text: #1f1f27;
+        --fighter-card-reading: #0b6e4f;
+        --fighter-card-lock: #0b6e4f;
+        --fighter-card-slant: 0px;
+      }
+
       #events {
         min-height: 3rem;
         margin: 0;
@@ -95,6 +107,30 @@
 
       <h2>Events the page heard</h2>
       <ol id="events" aria-live="polite"></ol>
+
+      <h2>Themed by the page</h2>
+      <p>
+        The page's CSS can't reach inside the card, but CSS custom properties are inherited through its Shadow DOM.
+        These cards get the page's colours, font and straight edges, with no change to the widget:
+      </p>
+      <pre><code>.light-theme fighter-card {
+  --fighter-card-width: 11rem;
+  --fighter-card-font: Georgia, serif;
+  --fighter-card-surface: #ffffff;
+  --fighter-card-plate: #ffffff;
+  --fighter-card-text: #1f1f27;
+  --fighter-card-reading: #0b6e4f;
+  --fighter-card-lock: #0b6e4f;
+  --fighter-card-slant: 0px;
+}</code></pre>
+      <div class="cards light-theme">
+        <fighter-card fighter-id="10"></fighter-card>
+        <fighter-card fighter-id="4"></fighter-card>
+        <fighter-card fighter-id="7"></fighter-card>
+      </div>
+      <p>
+        Also available: <code>--fighter-card-aura</code>, one colour instead of each race's glow.
+      </p>
     </main>
 
     <script type="module">

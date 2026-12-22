@@ -1,8 +1,10 @@
 /* The <fighter-card> element as the host page sees it. Text inherits the page's font. */
 :host {
   display: inline-block;
-  width: 12rem;
+  width: var(--fighter-card-width, 12rem);
   vertical-align: top;
+  /* No fallback on purpose: when the page doesn't set it, the font is inherited from the page. */
+  font-family: var(--fighter-card-font);
   line-height: 1.4;
 }
 

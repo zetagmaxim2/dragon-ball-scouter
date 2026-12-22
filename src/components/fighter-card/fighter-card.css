@@ -1,12 +1,16 @@
 /* The fighter card. Shared by the app's roster and the <fighter-card> widget, so it depends on no
-   app styles and every class starts with fc- (in the app this file is global). */
+   app styles and every class starts with fc- (in the app this file is global).
+
+   Theming: a page that embeds the widget sets --fighter-card-* custom properties. Page CSS can't
+   reach into the Shadow DOM, but custom properties are inherited through it. */
 .fc {
-  --fc-aura: #b3a9d6; /* set per race */
-  --fc-surface: #1b1547;
-  --fc-ink: #f6f2ff;
-  --fc-reading: #5ef2a0;
-  --fc-lock: #5ef2a0;
-  --fc-slant: 0.75rem;
+  --fc-aura: var(--fighter-card-aura, var(--fc-race-aura, #b3a9d6)); /* race colour, set per card */
+  --fc-surface: var(--fighter-card-surface, #1b1547);
+  --fc-plate: var(--fighter-card-plate, linear-gradient(90deg, rgb(10 8 30 / 0.94), rgb(10 8 30 / 0.82)));
+  --fc-ink: var(--fighter-card-text, #f6f2ff);
+  --fc-reading: var(--fighter-card-reading, #5ef2a0);
+  --fc-lock: var(--fighter-card-lock, #5ef2a0);
+  --fc-slant: var(--fighter-card-slant, 0.75rem);
 
   position: relative;
   display: block;
@@ -42,10 +46,11 @@
   position: relative;
   display: grid;
   gap: 0.125rem;
-  margin: -2.75rem 0.5rem 0 -0.375rem;
+  /* Offset like the slant, so straight cards (--fighter-card-slant: 0px) line up. */
+  margin: -2.75rem calc(var(--fc-slant) * 2 / 3) 0 calc(var(--fc-slant) / -2);
   padding: 0.5rem calc(var(--fc-slant) + 0.25rem) 0.5625rem calc(var(--fc-slant) + 0.375rem);
   clip-path: polygon(var(--fc-slant) 0, 100% 0, calc(100% - var(--fc-slant)) 100%, 0 100%);
-  background: linear-gradient(90deg, rgb(10 8 30 / 0.94), rgb(10 8 30 / 0.82));
+  background: var(--fc-plate);
   box-shadow: inset 0 2px 0 color-mix(in srgb, var(--fc-aura) 70%, transparent);
 }
 
@@ -57,11 +62,23 @@
   overflow-wrap: anywhere;
 }
 
+/* The race colour is a dot, not the text colour: text stays readable on any theme's plate. */
 .fc-race {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.3;
-  color: var(--fc-aura);
+}
+
+.fc-race::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--fc-aura);
 }
 
 .fc-reading {
@@ -151,8 +168,8 @@ button.fc {
   height: 1.75rem;
   border-radius: 50%;
   background: var(--fc-lock);
-  color: #0a081e;
-  box-shadow: 0 0 0 3px rgb(10 8 30 / 0.55);
+  color: var(--fc-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fc-surface) 60%, transparent);
 }
 
 .fc-badge svg {

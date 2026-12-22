@@ -7,6 +7,8 @@
 // Event: fighter-select, detail { id, name, race }. It bubbles.
 //
 // Styles live in a Shadow DOM, so the page's CSS and the card's CSS can't break each other.
+// To theme it, set these custom properties on the element or any parent (see widget-demo.html):
+//   --fighter-card-width, -font, -surface, -plate, -text, -reading, -lock, -aura, -slant
 import { defineCustomElement } from 'vue'
 import cardCss from '@/components/fighter-card/fighter-card.css?inline'
 import type { FighterSelectDetail } from './events'

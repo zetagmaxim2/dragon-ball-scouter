@@ -40,7 +40,7 @@ const reading = computed(() =>
     :href
     :type="tag === 'button' ? 'button' : undefined"
     :aria-pressed="tag === 'button' ? String(selected) : undefined"
-    :style="{ '--fc-aura': raceAura(fighter.race) }"
+    :style="{ '--fc-race-aura': raceAura(fighter.race) }"
   >
     <span v-if="tag === 'button' && selected" class="fc-badge" aria-hidden="true">
       <svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>
