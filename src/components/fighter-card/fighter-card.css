@@ -5,6 +5,7 @@
   --fc-surface: #1b1547;
   --fc-ink: #f6f2ff;
   --fc-reading: #5ef2a0;
+  --fc-lock: #5ef2a0;
   --fc-slant: 0.75rem;
 
   position: relative;
@@ -75,4 +76,51 @@
   margin-right: 0.25em;
   font-weight: 500;
   opacity: 0.8;
+}
+
+/* Interactive cards: hover or keyboard focus makes the scouter lock on (corner brackets).
+   The brackets are the focus indicator; the transparent outline shows in Windows high contrast. */
+a.fc::before,
+a.fc::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid var(--fc-lock);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 120ms ease-out,
+    transform 160ms ease-out;
+}
+
+a.fc::before {
+  top: -0.375rem;
+  left: -0.375rem;
+  border-right: 0;
+  border-bottom: 0;
+  transform: translate(-0.25rem, -0.25rem);
+}
+
+a.fc::after {
+  right: -0.375rem;
+  bottom: -0.375rem;
+  border-top: 0;
+  border-left: 0;
+  transform: translate(0.25rem, 0.25rem);
+}
+
+a.fc:is(:hover, :focus-visible)::before,
+a.fc:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  transform: none;
+}
+
+a.fc:is(:hover, :focus-visible) .fc-portrait {
+  transform: scale(1.06);
+}
+
+a.fc:focus-visible {
+  outline: 2px solid transparent;
 }

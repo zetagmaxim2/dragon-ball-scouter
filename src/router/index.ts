@@ -3,6 +3,13 @@ import RosterPage from '@/pages/RosterPage.vue'
 
 export const routes: RouteRecordRaw[] = [
   { path: '/', name: 'roster', component: RosterPage },
+  {
+    // Ids are numbers; anything else falls through to "page not found".
+    path: '/fighters/:id(\\d+)',
+    name: 'fighter',
+    component: () => import('@/pages/FighterPage.vue'),
+    props: (route) => ({ id: Number(route.params.id) }),
+  },
   // Lazy-loaded: rarely seen, so it stays out of the main bundle.
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/pages/NotFoundPage.vue') },
 ]

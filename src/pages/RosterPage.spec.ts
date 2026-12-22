@@ -70,6 +70,19 @@ describe('fighter list', () => {
     expect(wrapper.findAll('.fc')).toHaveLength(58)
   })
 
+  it('opens the fighter page from a card', async () => {
+    vi.mocked(api.listFighters).mockResolvedValue(fixtureFighters)
+    const { wrapper, router } = await mountWithApp(RosterPage)
+    await flushPromises()
+
+    const goku = wrapper.get('a.fc')
+    expect(goku.attributes('href')).toBe('/fighters/1')
+    await goku.trigger('click')
+    // The fighter page is lazy-loaded: the navigation ends once its code has loaded.
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('fighter'))
+    expect(router.currentRoute.value.params.id).toBe('1')
+  })
+
   it('writes races and power levels the French way', async () => {
     setLocale('fr')
     const wrapper = await mountLoaded()

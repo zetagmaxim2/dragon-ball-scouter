@@ -73,7 +73,17 @@ function errorMessage(code: ApiErrorCode | null): string {
     <template v-else-if="roster.status === 'ready'">
       <ul v-if="visible.length" class="roster__grid" role="list">
         <li v-for="(fighter, index) in visible" :key="fighter.id">
-          <FighterCardView :fighter :locale :labels="cardLabels" :priority="index < EAGER_PORTRAITS" />
+          <!-- custom: the card renders its own <a>; navigate() keeps Ctrl+click working. -->
+          <RouterLink v-slot="{ href, navigate }" :to="{ name: 'fighter', params: { id: fighter.id } }" custom>
+            <FighterCardView
+              :fighter
+              :locale
+              :labels="cardLabels"
+              :href
+              :priority="index < EAGER_PORTRAITS"
+              @click="navigate"
+            />
+          </RouterLink>
         </li>
       </ul>
 

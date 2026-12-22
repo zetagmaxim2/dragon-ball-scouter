@@ -17,6 +17,8 @@ const props = defineProps<{
   fighter: Fighter
   locale: Locale
   labels: FighterCardLabels
+  /** Makes the card a link (in the app, to the fighter's page). */
+  href?: string
   /** Loads the portrait right away instead of lazily: for cards visible without scrolling. */
   priority?: boolean
 }>()
@@ -27,7 +29,7 @@ const reading = computed(() =>
 </script>
 
 <template>
-  <div class="fc" :style="{ '--fc-aura': raceAura(fighter.race) }">
+  <component :is="href ? 'a' : 'div'" class="fc" :href :style="{ '--fc-aura': raceAura(fighter.race) }">
     <span class="fc-frame">
       <img
         v-if="fighter.image"
@@ -45,5 +47,5 @@ const reading = computed(() =>
       <span class="fc-race">{{ raceName(fighter.race, locale) }}</span>
       <span class="fc-reading"><span class="fc-reading-label">{{ labels.ki }}</span> {{ reading }}</span>
     </span>
-  </div>
+  </component>
 </template>
