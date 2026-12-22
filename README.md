@@ -162,6 +162,9 @@ I built this with Claude Code, Anthropic's coding agent, as a pair programmer.
   text from the API treated as data, never HTML.
 - **It also checked the work in a real browser and with Lighthouse.** That's how the production-only
   widget bug and two layout shifts were found and fixed.
+- **I tested the app by hand and reviewed the code.** My notes led to fixes, such as every fighter's
+  face showing on their card. I also went through the project's structure: which files go in which
+  folder, and where each kind of code belongs.
 
 ## Where things are
 
