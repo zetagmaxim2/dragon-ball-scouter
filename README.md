@@ -30,7 +30,7 @@ npm run build && npm run preview   # production build; the widget demo is at /wi
 | A detail page per fighter, with transformations | `/fighters/1` · [FighterPage.vue](src/pages/FighterPage.vue) |
 | "My squad": six at most, added through a validated form | `/squad` · [AddToSquadDialog.vue](src/components/AddToSquadDialog.vue), rules in [squad.ts](src/domain/squad.ts) |
 | A `<fighter-card>` for a plain HTML page, with an event on selection | [src/widget](src/widget) · [widget-demo.html](public/widget-demo.html) |
-| Tests for what matters most | 148 unit and component tests, 6 end-to-end tests on desktop and mobile |
+| Tests for what matters most | 151 unit and component tests, 7 end-to-end tests on desktop and mobile |
 
 Added after the brief, one commit each: the squad survives a refresh, the search and race filter
 are kept in the URL (shareable, and Back works), the squad shows its total power, and the widget
@@ -93,6 +93,9 @@ custom properties.
 - **Search uses the API's names:** "Freezer", not "Frieza".
 - **Descriptions stay in Spanish**, as the API sends them. The page says so, and they're marked
   `lang="es"` so screen readers pronounce them correctly.
+- **Portraits are placed by hand.** The API's pictures are all framed differently: one card showed a
+  sword and no face. [framing.ts](src/components/fighter-card/framing.ts) lists where each face is,
+  so the cards line up. A fighter added to the API later gets a default.
 - **The squad form** takes a nickname of 2 to 20 letters, digits, spaces, `'` or `-`, unique in the
   squad, and a power level of at least 1, capped at the fighter's max ki when the API knows it. It's
   typed in the interface language (`3.5 billion` or `3,5 milliards`), and one button fills in the
@@ -124,12 +127,13 @@ mobile score depends on the computer that runs the test, so these are the times 
 
 ## Tests
 
-- **148 unit and component tests** (Vitest): power parsing, squad rules, stores and storage, the
+- **151 unit and component tests** (Vitest): power parsing, squad rules, stores and storage, the
   pages in English and French with their loading and error states, the form's validation, and the
   widget's contract.
-- **6 end-to-end tests** (Playwright) on desktop and mobile Chromium: search, open a fighter, add
-  them to the squad and reload; the URL and Back; an unknown fighter; the widget on a plain page.
-  The API is mocked with fixtures, so they don't depend on the network.
+- **7 end-to-end tests** (Playwright) on desktop and mobile Chromium: search, open a fighter, add
+  them to the squad and reload; the URL and Back; every face in line on its card; an unknown
+  fighter; the widget on a plain page. The API is mocked with fixtures, so they don't depend on the
+  network.
 - The end-to-end tests run on the production build because one bug only showed there: outside a
   `.ce.vue` file, the widget lost its prop types, so `fighter-id="1"` stayed a string.
 
