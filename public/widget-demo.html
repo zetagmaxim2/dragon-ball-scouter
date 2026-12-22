@@ -50,6 +50,14 @@
         background: #e6e6ec;
       }
 
+      /* Until the script has defined the element, keep its space, so nothing jumps when the cards
+         appear: the portrait is 5:4 of the width, and the name plate adds about 2rem. */
+      fighter-card:not(:defined) {
+        display: inline-block;
+        width: var(--fighter-card-width, 12rem);
+        height: calc(var(--fighter-card-width, 12rem) * 1.25 + 2.07rem);
+      }
+
       .cards {
         display: flex;
         flex-wrap: wrap;

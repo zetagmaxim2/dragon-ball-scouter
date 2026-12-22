@@ -21,6 +21,8 @@
 
 /* Waiting for the API, or it failed: the card's frame, with a message on the plate. */
 .fc-message {
+  /* As tall as a loaded card's name, race and reading lines: nothing moves when the data arrives. */
+  min-height: calc(1.3125rem + 0.8125rem * 1.3 + 0.875rem * 1.3 + 0.25rem);
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.3;

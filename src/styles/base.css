@@ -56,8 +56,11 @@ body::after {
   flex-direction: column;
 }
 
+/* At least a screen tall: the footer starts below the fold, so it can't jump down when a page's
+   data arrives. */
 main {
   flex: 1;
+  min-height: 100dvh;
 }
 
 h1,

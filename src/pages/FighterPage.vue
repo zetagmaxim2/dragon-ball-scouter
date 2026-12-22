@@ -73,7 +73,7 @@ async function onAdded() {
 
     <div class="detail__layout" :class="{ 'detail__layout--ready': status === 'ready' }">
       <div class="detail__portrait">
-        <img v-if="fighter?.image" :src="fighter.image" alt="" fetchpriority="high" />
+        <img v-if="fighter?.image" :src="fighter.image" alt="" width="500" height="1125" fetchpriority="high" />
       </div>
 
       <div class="detail__info">
@@ -157,7 +157,7 @@ async function onAdded() {
         <li v-for="(form, index) in fighter.transformations" :key="form.id" class="form">
           <span class="form__step" aria-hidden="true">{{ index + 1 }}</span>
           <span class="form__frame">
-            <img v-if="form.image" :src="form.image" alt="" loading="lazy" decoding="async" />
+            <img v-if="form.image" :src="form.image" alt="" width="400" height="500" loading="lazy" decoding="async" />
           </span>
           <span class="form__name">{{ form.name }}</span>
           <span class="form__ki">{{ reading(form.ki) }}</span>
@@ -210,21 +210,28 @@ async function onAdded() {
   }
 }
 
-/* Full-body portrait standing in its aura. */
+/* Full-body portrait standing in its aura. Its height is fixed, not set by the image, so the
+   page doesn't jump when the image arrives. */
 .detail__portrait {
   position: relative;
   display: grid;
   place-items: end center;
-  min-height: 18rem;
+  height: min(52vh, 26rem);
   overflow: hidden;
   background: radial-gradient(60% 45% at 50% 42%, color-mix(in srgb, var(--aura) 45%, transparent), transparent 70%);
 }
 
 .detail__portrait img {
   width: 100%;
-  max-height: min(72vh, 44rem);
+  height: 100%;
   object-fit: contain;
   object-position: center bottom;
+}
+
+@media (min-width: 48rem) {
+  .detail__portrait {
+    height: min(72vh, 44rem);
+  }
 }
 
 /* The scouter scan: one green sweep when the reading arrives, then the numbers appear. */
