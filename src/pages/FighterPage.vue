@@ -3,6 +3,7 @@ import { computed, nextTick, ref, shallowRef, useId, useTemplateRef, watch } fro
 import { useI18n } from 'vue-i18n'
 import { ApiError, type ApiErrorCode } from '@/api'
 import AddToSquadDialog from '@/components/AddToSquadDialog.vue'
+import FighterPortrait from '@/components/fighter-card/FighterPortrait.vue'
 import { portraitFraming, transformationFraming } from '@/components/fighter-card/framing'
 import { usePageTitle } from '@/composables/usePageTitle'
 import type { FighterDetail } from '@/domain/fighter'
@@ -75,19 +76,7 @@ async function onAdded() {
     <div class="detail__layout" :class="{ 'detail__layout--ready': status === 'ready' }">
       <!-- The same box as the fighter's card (fighter-card.css), at full height. -->
       <div class="fc detail__portrait">
-        <span class="fc-panel"></span>
-        <span class="fc-stage">
-          <img
-            v-if="fighter?.image"
-            class="fc-portrait"
-            :style="portraitFraming(fighter.id)"
-            :src="fighter.image"
-            alt=""
-            width="500"
-            height="1125"
-            fetchpriority="high"
-          />
-        </span>
+        <FighterPortrait :image="fighter?.image" :framing="portraitFraming(id)" fetchpriority="high" />
       </div>
 
       <div class="detail__info">
@@ -169,20 +158,7 @@ async function onAdded() {
       <!-- An ordered list: the API gives the forms from weakest to strongest. -->
       <ol v-if="fighter.transformations.length" class="forms__list" role="list">
         <li v-for="(form, index) in fighter.transformations" :key="form.id" class="fc form">
-          <span class="fc-panel"></span>
-          <span class="fc-stage">
-            <img
-              v-if="form.image"
-              class="fc-portrait"
-              :style="transformationFraming(form.id)"
-              :src="form.image"
-              alt=""
-              width="400"
-              height="500"
-              loading="lazy"
-              decoding="async"
-            />
-          </span>
+          <FighterPortrait :image="form.image" :framing="transformationFraming(form.id)" loading="lazy" />
           <span class="form__step" aria-hidden="true">{{ index + 1 }}</span>
           <span class="fc-info">
             <span class="fc-name form__name">{{ form.name }}</span>
@@ -239,17 +215,17 @@ async function onAdded() {
   max-height: min(54vh, 27rem);
 }
 
-.detail__portrait .fc-panel {
+.detail__portrait :deep(.fc-panel) {
   top: 7%;
 }
 
 /* The box is unlit until its fighter arrives. */
-.detail__layout:not(.detail__layout--ready) .fc-panel {
+.detail__layout:not(.detail__layout--ready) :deep(.fc-panel) {
   outline-color: var(--line);
   background: linear-gradient(180deg, var(--panel-raised), var(--panel));
 }
 
-.detail__portrait .fc-stage {
+.detail__portrait :deep(.fc-stage) {
   clip-path: inset(-10% -1px 0);
 }
 
@@ -495,15 +471,15 @@ async function onAdded() {
 
 /* Transformations fill their box instead of rising above it: some of these pictures have a solid
    background. Taller than the box and filled from the top, to keep the head and chest in view. */
-.form .fc-panel {
+.form :deep(.fc-panel) {
   inset: 0;
 }
 
-.form .fc-stage {
+.form :deep(.fc-stage) {
   clip-path: inset(0 0 0.5rem);
 }
 
-.form .fc-portrait {
+.form :deep(.fc-portrait) {
   inset: 0;
   width: 100%;
   height: 120%;

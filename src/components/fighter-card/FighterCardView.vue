@@ -8,6 +8,7 @@ import type { Fighter } from '@/domain/fighter'
 import type { Locale } from '@/domain/locale'
 import { formatPower } from '@/domain/power'
 import { raceAura, raceName } from '@/domain/race'
+import FighterPortrait from './FighterPortrait.vue'
 import { portraitFraming } from './framing'
 
 export interface FighterCardLabels {
@@ -44,20 +45,11 @@ const reading = computed(() =>
     :aria-pressed="tag === 'button' ? String(selected) : undefined"
     :style="{ '--fc-race-aura': raceAura(fighter.race) }"
   >
-    <span class="fc-panel"></span>
-    <span class="fc-stage">
-      <img
-        v-if="fighter.image"
-        class="fc-portrait"
-        :style="portraitFraming(fighter.id)"
-        :src="fighter.image"
-        alt=""
-        :loading="priority ? 'eager' : 'lazy'"
-        decoding="async"
-        width="400"
-        height="500"
-      />
-    </span>
+    <FighterPortrait
+      :image="fighter.image"
+      :framing="portraitFraming(fighter.id)"
+      :loading="priority ? 'eager' : 'lazy'"
+    />
     <span class="fc-info">
       <span class="fc-name">{{ fighter.name }}</span>
       <span class="fc-race">{{ raceName(fighter.race, locale) }}</span>
