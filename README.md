@@ -33,7 +33,7 @@ npm run build && npm run preview   # production build; the widget demo is at /wi
 | A detail page per fighter, with transformations | `/fighters/1` · [FighterPage.vue](src/pages/FighterPage.vue), [FighterTransformations.vue](src/components/FighterTransformations.vue) |
 | "My squad": six at most, added through a validated form | `/squad` · [AddToSquadDialog.vue](src/components/AddToSquadDialog.vue), rules in [squad.ts](src/domain/squad.ts) |
 | A `<fighter-card>` for a plain HTML page, with an event on selection | [src/widget](src/widget) · [widget-demo.html](public/widget-demo.html) |
-| Tests for what matters most | 150 unit and component tests, 7 end-to-end tests on desktop and mobile |
+| Tests for what matters most | 150 unit and component tests, 8 end-to-end tests on desktop and mobile |
 
 Added after the brief, one commit each: the squad survives a refresh, the search and race filter
 are kept in the URL (shareable, and Back works), the squad shows its total power, and the widget
@@ -133,10 +133,10 @@ mobile score depends on the computer that runs the test, so these are the times 
 - **150 unit and component tests** (Vitest): power parsing, squad rules, stores and storage, the
   pages in English and French with their loading and error states, the form's validation, and the
   widget's contract.
-- **7 end-to-end tests** (Playwright) on desktop and mobile Chromium: search, open a fighter, add
-  them to the squad and reload; the URL and Back; every face in line on its card; an unknown
-  fighter; the widget on a plain page. The API is mocked with fixtures, so they don't depend on the
-  network.
+- **8 end-to-end tests** (Playwright) on desktop and mobile Chromium: search, open a fighter, add
+  them to the squad and reload; the URL and Back; every face in line on its card; a link under a
+  tall picture; an unknown fighter; the widget on a plain page. The API is mocked with fixtures, so
+  they don't depend on the network.
 - The end-to-end tests run on the production build because one bug only showed there: outside a
   `.ce.vue` file, the widget lost its prop types, so `fighter-id="1"` stayed a string.
 

@@ -60,6 +60,7 @@
   overflow-x: clip; /* rounds to whole pixels, as the panel does; a clip-path at the sides doesn't */
   clip-path: inset(-10% -1px 0.5rem);
   contain: layout; /* the part of the picture that's cut off doesn't make the page longer */
+  pointer-events: none; /* pictures rise above their box: what's under them gets the click */
 }
 
 .fc-portrait {

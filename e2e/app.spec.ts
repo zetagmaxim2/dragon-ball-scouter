@@ -69,6 +69,14 @@ test('every face is on the same line of its card', async ({ page }) => {
   expect(new Set(faceLines)).toEqual(new Set([20])) // % from the top
 })
 
+// Pictures rise above their box. Nail's lies over this link, and used to catch its clicks.
+test('the way back to the list works under a tall picture', async ({ page }) => {
+  await page.goto('/fighters/29')
+  await expect(page.getByRole('heading', { level: 1, name: 'Nail' })).toBeVisible()
+  await page.getByRole('link', { name: 'All fighters' }).click()
+  await expect(page).toHaveURL('/')
+})
+
 test('an unknown fighter gets a clear message', async ({ page }) => {
   await page.goto('/fighters/9999')
   await expect(page.getByRole('heading', { level: 1, name: 'Fighter not found' })).toBeVisible()
