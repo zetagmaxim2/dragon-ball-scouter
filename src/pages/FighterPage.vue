@@ -228,13 +228,15 @@ async function onAdded() {
   margin-top: var(--space-2);
 }
 
-/* The height is fixed, not set by the image, so the page doesn't jump when the image arrives. With
-   no text over the picture, there's room for a slightly larger figure than on the card. */
+/* Sized by its column, not by the image, so the page doesn't jump when the image arrives. Never
+   narrower than 3/4: the sides would cut raised arms. With no text over the picture, there's room
+   for a slightly larger figure than on the card. */
 .detail__portrait {
   --fc-face-line: 22%;
   --fc-scale: 1.1;
-  aspect-ratio: auto;
-  height: min(54vh, 27rem);
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: min(54vh, 27rem);
 }
 
 .detail__portrait .fc-panel {
@@ -259,7 +261,7 @@ async function onAdded() {
   }
 
   .detail__portrait {
-    height: min(78vh, 42rem);
+    max-height: 78vh;
   }
 }
 
